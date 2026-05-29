@@ -1,0 +1,286 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Управление пользователями — Администрирование{% endblock %}
+
+{% block body %}
+<style>
+/* ── Noir Amethyst Theme ── */
+:root {
+  --na-bg: #0f172a;
+  --na-bg2: #1e293b;
+  --na-surface: rgba(30,41,59,0.75);
+  --na-primary: #6366f1;
+  --na-primary-glow: rgba(99,102,241,0.35);
+  --na-accent: #f59e0b;
+  --na-accent-glow: rgba(245,158,11,0.3);
+  --na-danger: #f43f5e;
+  --na-danger-glow: rgba(244,63,94,0.3);
+  --na-success: #10b981;
+  --na-success-glow: rgba(16,185,129,0.3);
+  --na-text: #e2e8f0;
+  --na-text-muted: #94a3b8;
+  --na-border: rgba(148,163,184,0.12);
+  --na-glass: rgba(30,41,59,0.55);
+  --na-glass-border: rgba(148,163,184,0.1);
+}
+
+body { background: var(--na-bg); color: var(--na-text); }
+
+.topline {
+  background: linear-gradient(135deg, var(--na-bg2), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--na-border);
+  padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.topline h1 {
+  color: #f1f5f9; font-size: 1.5rem; font-weight: 700;
+  display: flex; align-items: center; gap: 10px;
+}
+.topline h1 svg { color: var(--na-primary); filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+.page-subtitle { color: var(--na-text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+.btn {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  color: #fff; border: none; border-radius: 8px; padding: 8px 18px;
+  font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 12px var(--na-primary-glow); transition: all 0.2s;
+}
+.btn:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.5); transform: translateY(-1px); }
+.btn.secondary {
+  background: var(--na-surface); color: var(--na-text);
+  border: 1px solid var(--na-border); box-shadow: none;
+}
+.btn.secondary:hover { border-color: var(--na-primary); box-shadow: 0 0 12px var(--na-primary-glow); }
+.btn.danger {
+  background: linear-gradient(135deg, var(--na-danger), #fb7185);
+  box-shadow: 0 2px 12px var(--na-danger-glow);
+}
+.btn.danger:hover { box-shadow: 0 4px 20px rgba(244,63,94,0.5); transform: translateY(-1px); }
+
+.table-wrap { overflow-x: auto; margin: 16px 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08));
+  color: var(--na-text-muted); font-weight: 600; text-transform: uppercase;
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  padding: 12px 14px; border-bottom: 1px solid var(--na-border); text-align: left;
+}
+.sort-th { cursor: pointer; }
+.sort-icon { font-size: 10px; opacity: 0.6; }
+
+tbody tr {
+  border-bottom: 1px solid var(--na-border); transition: background 0.15s;
+}
+tbody tr:hover { background: rgba(99,102,241,0.06); }
+tbody td { padding: 10px 14px; color: var(--na-text); vertical-align: middle; }
+
+/* Avatar circle */
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.8rem; color: #fff; flex-shrink: 0;
+  margin-right: 10px; vertical-align: middle;
+}
+.user-avatar.admin-avatar {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  box-shadow: 0 0 10px rgba(139,92,246,0.4);
+}
+.user-avatar.manager-avatar {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  box-shadow: 0 0 10px rgba(99,102,241,0.4);
+}
+
+/* Role pills with gradient backgrounds */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+.pill.info {
+  background: linear-gradient(135deg, rgba(139,92,246,0.25), rgba(139,92,246,0.1));
+  color: #c4b5fd;
+  border: 1px solid rgba(139,92,246,0.3);
+}
+.pill.info::before { background: #8b5cf6; box-shadow: 0 0 8px rgba(139,92,246,0.5); }
+
+.pill.warn {
+  background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(99,102,241,0.1));
+  color: #a5b4fc;
+  border: 1px solid rgba(99,102,241,0.3);
+}
+.pill.warn::before { background: #6366f1; box-shadow: 0 0 8px rgba(99,102,241,0.5); }
+
+.pill.ok {
+  background: rgba(16,185,129,0.15); color: #34d399;
+}
+.pill.ok::before { background: #10b981; box-shadow: 0 0 6px var(--na-success-glow); }
+
+.pill.danger {
+  background: rgba(244,63,94,0.15); color: #fb7185;
+}
+.pill.danger::before { background: #f43f5e; box-shadow: 0 0 6px var(--na-danger-glow); }
+
+.pill.deleted-pill {
+  background: rgba(148,163,184,0.12); color: #64748b;
+  border: 1px solid rgba(148,163,184,0.15);
+}
+.pill.deleted-pill::before { background: #64748b; }
+
+.table-actions { display: flex; gap: 6px; align-items: center; }
+
+/* Card / Section */
+.card {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 14px;
+  padding: 20px; margin: 16px 24px;
+}
+.card h2 {
+  color: #f1f5f9; font-size: 1.1rem; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.card h2 svg { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+/* Status legend — elegant card row with glow */
+.status-legend {
+  display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px;
+}
+.status-legend-item {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--na-glass); backdrop-filter: blur(8px);
+  border: 1px solid var(--na-glass-border); border-radius: 10px;
+  padding: 10px 16px; transition: all 0.25s;
+}
+.status-legend-item:hover { border-color: rgba(99,102,241,0.25); box-shadow: 0 0 12px var(--na-primary-glow); }
+.status-legend-item .legend-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.status-legend-item .legend-dot.dot-ok { background: #10b981; box-shadow: 0 0 8px var(--na-success-glow); }
+.status-legend-item .legend-dot.dot-warn { background: #f59e0b; box-shadow: 0 0 8px var(--na-accent-glow); }
+.status-legend-item .legend-dot.dot-danger { background: #f43f5e; box-shadow: 0 0 8px var(--na-danger-glow); }
+.status-legend-item .legend-dot.dot-deleted { background: #64748b; }
+.status-legend-item span { font-size: 0.8rem; color: var(--na-text-muted); }
+
+.muted { color: var(--na-text-muted); }
+.section-gap { margin-top: 16px; }
+
+/* User name cell */
+.user-name-cell { display: flex; align-items: center; }
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Управление старшими менеджерами
+      </h1>
+      <div class="page-subtitle">Список всех зарегистрированных пользователей системы</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="sortable-table">
+      <thead>
+        <tr>
+          <th data-col="0" class="sort-th">ID <span class="sort-icon">⇕</span></th>
+          <th data-col="1" class="sort-th">Email (логин) <span class="sort-icon">⇕</span></th>
+          <th data-col="2" class="sort-th">ФИО <span class="sort-icon">⇕</span></th>
+          <th>Роль</th>
+          <th>Пароль (хеш)</th>
+          <th>Статус</th>
+          <th data-col="6" class="sort-th">Дата регистрации <span class="sort-icon">⇕</span></th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for user in users %}
+        <tr style="{% if not user.isActive %}opacity:0.6{% endif %}">
+          <td>{{ user.id }}</td>
+          <td>
+            <div class="user-name-cell">
+              <span class="user-avatar {{ user.isAdmin ? 'admin-avatar' : 'manager-avatar' }}">{{ user.fullName|first|upper }}</span>
+              {{ user.username }}
+            </div>
+          </td>
+          <td>{{ user.fullName }}</td>
+          <td><span class="pill {{ user.isAdmin ? 'info' : 'warn' }}">{{ user.roleLabel }}</span></td>
+          <td style="font-size:10px;font-family:monospace;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--na-text-muted);background:var(--na-bg);padding:4px 8px;border-radius:4px" title="{{ user.password }}">{{ user.password }}</td>
+          <td>
+            {% set status = user.statusIndicator %}
+            {% if status == 'good' %}
+              <span class="pill ok">Добропорядочный пользователь</span>
+            {% elseif status == 'blocked' %}
+              <span class="pill danger">Заблокирован администратором</span>
+            {% elseif status == 'previously_blocked' %}
+              <span class="pill warn">Ранее подвергался временной блокировке</span>
+            {% elseif status == 'deleted' %}
+              <span class="pill deleted-pill">Аккаунт удалён</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px">
+            {% if user.username != 'admin@iiv.com' %}
+              <span class="muted">—</span>
+            {% else %}
+              <span class="muted">Системный</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not user.isAdmin and user.isActive %}
+              <div class="table-actions">
+                {% if user.isBlocked %}
+                  <form method="post" action="{{ path('admin_user_unblock', {id: user.id}) }}" onsubmit="return confirm('Разблокировать пользователя {{ user.fullName }}?')">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+                    <button class="btn secondary" type="submit" style="font-size:12px;padding:0 10px">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>
+                      Разблокировать
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{{ path('admin_user_block', {id: user.id}) }}" onsubmit="return confirm('Заблокировать пользователя {{ user.fullName }}? Он не сможет войти в систему.')">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+                    <button class="btn danger" type="submit" style="font-size:12px;padding:0 10px">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>
+                      Заблокировать
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            {% elseif not user.isActive %}
+              <span class="muted" style="font-size:12px">—</span>
+            {% else %}
+              <span class="muted" style="font-size:12px">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="card section-gap">
+    <h2>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Легенда статусов
+    </h2>
+    <div class="status-legend">
+      <div class="status-legend-item">
+        <span class="legend-dot dot-ok"></span>
+        <span>Добропорядочный пользователь</span>
+      </div>
+      <div class="status-legend-item">
+        <span class="legend-dot dot-warn"></span>
+        <span>Ранее подвергался временной блокировке</span>
+      </div>
+      <div class="status-legend-item">
+        <span class="legend-dot dot-danger"></span>
+        <span>Заблокирован администратором</span>
+      </div>
+      <div class="status-legend-item">
+        <span class="legend-dot dot-deleted"></span>
+        <span>Аккаунт удалён</span>
+      </div>
+    </div>
+  </section>
+{% endblock %}

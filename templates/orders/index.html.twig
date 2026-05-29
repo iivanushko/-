@@ -1,0 +1,570 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Банкетные заказы{% endblock %}
+
+{% block body %}
+<style>
+/* ═══════════════════════════════════════════════════════
+   Noir Amethyst — Orders Index
+   primary: #6366f1  accent: #f59e0b
+   bg: #0f172a / #1e293b  glassmorphism
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Toolbar gradient left border ── */
+.orders-toolbar {
+  position: relative;
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(180deg, #6366f1, #f59e0b) 1;
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── Sort link animated arrows ── */
+.sort-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.sort-link::after {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 5px solid var(--muted, #94a3b8);
+  transition: transform 0.3s ease, border-bottom-color 0.3s ease;
+  opacity: 0.4;
+}
+.sort-link.active::after {
+  border-bottom-color: #6366f1;
+  opacity: 1;
+}
+.sort-link.sort-desc::after {
+  transform: rotate(180deg);
+}
+.sort-link:hover {
+  color: #6366f1;
+}
+.sort-link:hover::after {
+  opacity: 0.8;
+  border-bottom-color: #6366f1;
+}
+
+/* ── Table row status left border ── */
+.order-row {
+  position: relative;
+  transition: background 0.15s;
+}
+.order-row:hover {
+  background: rgba(99, 102, 241, 0.04);
+}
+.order-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  z-index: 1;
+}
+.order-row[data-status="В обработке"]::before { background: #f59e0b; }
+.order-row[data-status="Забронирован"]::before { background: #6366f1; }
+.order-row[data-status="Выполнен"]::before     { background: #22c55e; }
+.order-row[data-status="Отменен"]::before      { background: #ef4444; }
+
+/* ── Row number indicator ── */
+.row-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.1);
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* ── Status select wrapper with dot ── */
+.status-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+.status-dot[data-status="В обработке"] { background: #f59e0b; color: #f59e0b; }
+.status-dot[data-status="Забронирован"] { background: #6366f1; color: #6366f1; }
+.status-dot[data-status="Выполнен"]    { background: #22c55e; color: #22c55e; }
+.status-dot[data-status="Отменен"]     { background: #ef4444; color: #ef4444; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.85); }
+}
+
+/* ── Modal gradient header ── */
+.modal-head-gradient {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(245, 158, 11, 0.08));
+  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-head-gradient h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* ── Step indicators ── */
+.step-indicators {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 16px 24px 0;
+}
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(148, 163, 184, 0.5);
+  transition: color 0.3s;
+}
+.step-item.active {
+  color: #6366f1;
+  font-weight: 600;
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 163, 184, 0.25);
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+.step-item.active .step-num {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-color: #6366f1;
+  color: #fff;
+}
+.step-connector {
+  width: 32px;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.15);
+  margin: 0 8px;
+  border-radius: 1px;
+  position: relative;
+  top: -1px;
+}
+
+/* ── Dish line items — drag handle + numbering ── */
+.line-items {
+  counter-reset: dish-counter;
+}
+.line-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  counter-increment: dish-counter;
+  padding: 6px 0;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.line-item:hover {
+  background: rgba(99, 102, 241, 0.04);
+}
+.drag-handle {
+  color: rgba(148, 163, 184, 0.25);
+  cursor: default;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+.drag-handle:hover {
+  color: rgba(148, 163, 184, 0.5);
+}
+.dish-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.1);
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.dish-num::after {
+  content: counter(dish-counter);
+}
+
+/* ── Pagination gradient active indicator ── */
+.pagination .pg-current {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+.pagination .pg-info {
+  opacity: 0.5;
+  font-size: 13px;
+}
+
+/* ── Filter icon wrapper ── */
+.filter-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-icon svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+
+/* ── Glassmorphism dialog ── */
+dialog {
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  border-radius: 16px;
+  color: inherit;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Wide dialogs: create / edit order — override base max-width ── */
+#create-order,
+#edit-order-modal {
+  max-width: none !important;
+  width: min(1100px, calc(100vw - 24px)) !important;
+}
+
+/* ── Dish detail sub-table ── */
+.dish-detail-table th {
+  background: rgba(99, 102, 241, 0.06);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(148, 163, 184, 0.8);
+}
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>Банкетные заказы</h1>
+      <div class="page-subtitle">Создание заказа резервирует продукты на складе через хранимую процедуру</div>
+    </div>
+    <button class="btn" type="button" onclick="openModal('create-order')">Новый заказ</button>
+  </div>
+
+  <form class="toolbar orders-toolbar" method="get">
+    <label>Клиент или телефон
+      <input name="q" value="{{ filters.q }}" placeholder="ФИО или телефон">
+    </label>
+    <label>Статус
+      <select name="status">
+        <option value="">Все</option>
+        {% for status in statuses %}
+          <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Тип мероприятия
+      <select name="event_type">
+        <option value="">Все</option>
+        {% for type in event_types %}
+          <option value="{{ type }}" {% if filters.event_type == type %}selected{% endif %}>{{ type }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>С даты <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+    <label>По дату <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+    <button class="btn filter-icon" type="submit">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+      Найти
+    </button>
+    <a class="btn secondary" href="{{ path('orders_index') }}">Сброс</a>
+  </form>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th><a class="sort-link {% if filters.sort == 'date' %}active{% if filters.direction == 'desc' %} sort-desc{% endif %}{% endif %}" href="{{ path('orders_index', filters|merge({sort: 'date', direction: filters.sort == 'date' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Дата</a></th>
+        <th><a class="sort-link {% if filters.sort == 'client' %}active{% if filters.direction == 'desc' %} sort-desc{% endif %}{% endif %}" href="{{ path('orders_index', filters|merge({sort: 'client', direction: filters.sort == 'client' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Клиент</a></th>
+        <th><a class="sort-link {% if filters.sort == 'manager' %}active{% if filters.direction == 'desc' %} sort-desc{% endif %}{% endif %}" href="{{ path('orders_index', filters|merge({sort: 'manager', direction: filters.sort == 'manager' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Менеджер</a></th>
+        <th>Блюда</th>
+        <th><a class="sort-link {% if filters.sort == 'cost' %}active{% if filters.direction == 'desc' %} sort-desc{% endif %}{% endif %}" href="{{ path('orders_index', filters|merge({sort: 'cost', direction: filters.sort == 'cost' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Стоимость</a></th>
+        <th><a class="sort-link {% if filters.sort == 'status' %}active{% if filters.direction == 'desc' %} sort-desc{% endif %}{% endif %}" href="{{ path('orders_index', filters|merge({sort: 'status', direction: filters.sort == 'status' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Статус</a></th>
+        <th><a class="sort-link {% if filters.sort == 'prepayment' %}active{% if filters.direction == 'desc' %} sort-desc{% endif %}{% endif %}" href="{{ path('orders_index', filters|merge({sort: 'prepayment', direction: filters.sort == 'prepayment' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Предоплата</a></th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for order in result.items %}
+      <tr class="order-row" data-status="{{ order.status }}">
+        <td><span class="row-num">{{ loop.index }}</span>{{ order.event_date }}<br><span class="muted">{{ order.event_type }}</span></td>
+        <td>{{ order.client_full_name }}<br><span class="muted">{{ order.phone_number }}</span></td>
+        <td>{{ order.manager_full_name }}</td>
+        <td>
+          <details>
+            <summary>{{ order.dishes }}</summary>
+            <table class="dish-detail-table" style="margin-top:8px">
+              <thead><tr><th>Блюдо</th><th>Порций</th><th>Цена</th><th>Сумма</th></tr></thead>
+              <tbody>
+              {% for detail in order_details[order.order_id] ?? [] %}
+                <tr>
+                  <td>{{ detail.dish_name }}</td>
+                  <td>{{ detail.serving_number|number_format(0, ',', ' ') }}</td>
+                  <td>{{ detail.sale_price|number_format(2, ',', ' ') }} руб.</td>
+                  <td>{{ detail.line_total|number_format(2, ',', ' ') }} руб.</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="muted">Детализация не найдена</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </details>
+        </td>
+        <td>{{ order.total_cost|number_format(2, ',', ' ') }} руб.<br>
+          {% if order.status == STATUS_CANCELLED %}
+
+            <span class="pill" title="Заказ отменён">—</span>
+
+          {% elseif order.is_fully_paid %}
+
+            <span class="pill ok" title="Рассчитывается автоматически по предоплате и стоимости заказа">Оплачен</span>
+
+          {% else %}
+
+            <span class="pill warn" title="Рассчитывается автоматически по предоплате и стоимости заказа">Ожидает оплаты</span>
+
+          {% endif %}
+        </td>
+        <td>
+          <form class="inline-form" method="post" action="{{ path('orders_inline', {id: order.order_id}) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+            <input type="hidden" name="field" value="status">
+            <div class="status-select-wrap">
+              <span class="status-dot" data-status="{{ order.status }}"></span>
+              <select name="value" data-current="{{ order.status }}" onchange="confirmStatusChange(this)" {% if order.status == STATUS_CANCELLED %}disabled{% endif %}>
+                {% for status in statuses %}
+                  <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </form>
+        </td>
+        <td>
+          {% if order.status == STATUS_CANCELLED %}
+            {% if order.prepayment_amount > 0 %}
+              <span title="Сумма к возврату клиенту">
+                {{ order.prepayment_amount|number_format(2, ',', ' ') }} руб.<br>
+                <span class="pill warn" style="margin-top:4px">к возврату</span>
+              </span>
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          {% else %}
+            <form class="inline-form" method="post" action="{{ path('orders_inline', {id: order.order_id}) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+              <input type="hidden" name="field" value="prepayment_amount">
+              <input name="value" type="number" min="0" step="0.01" value="{{ order.prepayment_amount }}">
+              <button class="btn secondary" type="submit">OK</button>
+            </form>
+          {% endif %}
+        </td>
+        <td>
+          <div class="table-actions">
+            <a class="btn ghost" href="{{ path('orders_history', {id: order.order_id}) }}" title="История изменений">История</a>
+            <button class="btn secondary" type="button" onclick="openEditOrder({{ order.order_id }})">Изменить</button>
+            {% if order.status not in [STATUS_CANCELLED, STATUS_DONE] %}
+              <form method="post" action="{{ path('orders_cancel', {id: order.order_id}) }}" onsubmit="return confirm('Отменить заказ и вернуть продукты на склад?')">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+                <button class="btn danger" type="submit">Отменить</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">Заказы по выбранным условиям не найдены</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="{{ path('orders_index', filters|merge({page: 1})) }}" title="В начало">&#171; В начало</a>
+      <a href="{{ path('orders_index', filters|merge({page: page - 1})) }}">&#8249; Назад</a>
+    {% endif %}
+    <span class="pg-current">Стр. {{ page }} из {{ result.pages }}</span>
+    <span class="pg-info">Всего: {{ result.total }} зап.</span>
+    {% if page < result.pages %}
+      <a href="{{ path('orders_index', filters|merge({page: page + 1})) }}">Вперед &#8250;</a>
+      <a href="{{ path('orders_index', filters|merge({page: result.pages})) }}" title="В конец">В конец &#187;</a>
+    {% endif %}
+  </div>
+
+  {# Единый диалог редактирования — содержимое загружается через fetch() при открытии. #}
+  <dialog id="edit-order-modal">
+    <div class="modal-head-gradient">
+      <h2>
+        <span class="modal-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        </span>
+        Редактирование заказа
+      </h2>
+      <button class="btn secondary" type="button" onclick="document.getElementById('edit-order-modal').close()">Закрыть</button>
+    </div>
+    <div class="step-indicators">
+      <div class="step-item active"><span class="step-num">1</span> Основная информация</div>
+      <div class="step-connector"></div>
+      <div class="step-item active"><span class="step-num">2</span> Блюда</div>
+    </div>
+    <div id="edit-order-body" style="padding:24px;text-align:center;color:var(--muted)">Загрузка…</div>
+  </dialog>
+
+  <script>
+    function openEditOrder(id) {
+      var modal = document.getElementById('edit-order-modal');
+      var body  = document.getElementById('edit-order-body');
+      body.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted)">Загрузка…</div>';
+      modal.showModal();
+      fetch('/orders/' + id + '/edit-form', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+        .then(function(r) { return r.text(); })
+        .then(function(html) { body.innerHTML = html; })
+        .catch(function() { body.innerHTML = '<div style="padding:24px">Ошибка загрузки формы.</div>'; });
+    }
+  </script>
+
+  <dialog id="create-order">
+    <form method="post" action="{{ path('orders_create') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+      <div class="modal-head-gradient">
+        <h2>
+          <span class="modal-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </span>
+          Новый банкетный заказ
+        </h2>
+        <button class="btn secondary" type="button" onclick="closeModal('create-order')">Закрыть</button>
+      </div>
+      <div class="step-indicators">
+        <div class="step-item active"><span class="step-num">1</span> Основная информация</div>
+        <div class="step-connector"></div>
+        <div class="step-item active"><span class="step-num">2</span> Блюда</div>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label>Клиент
+            <select name="client_id" required>
+              {% for client in clients %}
+                <option value="{{ client.client_id }}">{{ client.client_full_name }} · {{ client.phone_number }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Менеджер
+            <select name="manager_id" required>
+              {% for manager in managers %}
+                <option value="{{ manager.manager_id }}">{{ manager.manager_full_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Дата мероприятия <input type="date" name="event_date" min="{{ 'now'|date('Y-m-d') }}" data-future-date required></label>
+          <label>Тип мероприятия
+            <select name="event_type" required>
+              {% for type in event_types %}
+                <option value="{{ type }}">{{ type }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div>
+          <div class="table-actions" style="justify-content:space-between;margin-bottom:8px">
+            <strong>Блюда и порции</strong>
+            <button class="btn ghost" type="button" onclick="addDishRow()">Добавить блюдо</button>
+          </div>
+          <div id="dish-lines" class="line-items">
+            <div class="line-item">
+              <span class="drag-handle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
+              </span>
+              <span class="dish-num"></span>
+              <select name="dish_id[]" required>
+                {% for dish in dishes %}
+                  <option value="{{ dish.dish_id }}">{{ dish.dish_name }} · {{ dish.sale_price|number_format(2, ',', ' ') }} руб. · {{ dish.price_category }}</option>
+                {% endfor %}
+              </select>
+              <input name="quantity[]" type="number" min="1" step="1" value="1" required>
+              <button class="btn secondary" type="button" onclick="removeLine(this)">Удалить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" type="button" onclick="closeModal('create-order')">Отмена</button>
+        <button class="btn" type="submit">Создать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="dish-template">
+    <div class="line-item">
+      <span class="drag-handle">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
+      </span>
+      <span class="dish-num"></span>
+      <select name="dish_id[]" required>
+        {% for dish in dishes %}
+          <option value="{{ dish.dish_id }}">{{ dish.dish_name }} · {{ dish.sale_price|number_format(2, ',', ' ') }} руб. · {{ dish.price_category }}</option>
+        {% endfor %}
+      </select>
+      <input name="quantity[]" type="number" min="1" step="1" value="1" required>
+      <button class="btn secondary" type="button" onclick="removeLine(this)">Удалить</button>
+    </div>
+  </template>
+{% endblock %}

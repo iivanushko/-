@@ -1,0 +1,699 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Отчет по складу{% endblock %}
+
+{% block body %}
+<style>
+/* ── Noir Amethyst Theme ── */
+:root {
+  --na-bg: #0f172a;
+  --na-bg2: #1e293b;
+  --na-surface: rgba(30,41,59,0.75);
+  --na-primary: #6366f1;
+  --na-primary-glow: rgba(99,102,241,0.35);
+  --na-accent: #f59e0b;
+  --na-accent-glow: rgba(245,158,11,0.3);
+  --na-danger: #f43f5e;
+  --na-danger-glow: rgba(244,63,94,0.3);
+  --na-success: #10b981;
+  --na-success-glow: rgba(16,185,129,0.3);
+  --na-text: #e2e8f0;
+  --na-text-muted: #94a3b8;
+  --na-border: rgba(148,163,184,0.12);
+  --na-glass: rgba(30,41,59,0.55);
+  --na-glass-border: rgba(148,163,184,0.1);
+}
+
+body { background: var(--na-bg); color: var(--na-text); }
+
+.topline {
+  background: linear-gradient(135deg, var(--na-bg2), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--na-border);
+  padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.topline h1 { color: #f1f5f9; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.topline h1 svg { color: var(--na-primary); filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+.page-subtitle { color: var(--na-text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+.btn {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  color: #fff; border: none; border-radius: 8px; padding: 8px 18px;
+  font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 12px var(--na-primary-glow); transition: all 0.2s;
+}
+.btn:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.5); transform: translateY(-1px); }
+.btn.secondary {
+  background: var(--na-surface); color: var(--na-text);
+  border: 1px solid var(--na-border); box-shadow: none;
+}
+.btn.secondary:hover { border-color: var(--na-primary); box-shadow: 0 0 12px var(--na-primary-glow); }
+
+.table-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+.report-tabs {
+  display: flex; gap: 0; margin: 16px 24px 0;
+  background: var(--na-glass); backdrop-filter: blur(12px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 4px; overflow-x: auto;
+}
+.report-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: 8px;
+  color: var(--na-text-muted); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; transition: all 0.25s; white-space: nowrap;
+}
+.report-tab:hover { color: var(--na-text); background: rgba(99,102,241,0.08); }
+.report-tab.active {
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+  color: #fff; font-weight: 600;
+  box-shadow: 0 0 20px var(--na-primary-glow), inset 0 0 12px rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.3);
+}
+.report-tab.active svg { filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+
+.toolbar {
+  background: var(--na-surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 16px 20px; margin: 12px 24px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+}
+.toolbar label { color: var(--na-text-muted); font-size: 0.8rem; font-weight: 500; }
+.toolbar input, .toolbar select {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 6px 10px; margin-top: 4px; font-size: 0.85rem; width: 100%;
+}
+.toolbar input:focus, .toolbar select:focus { border-color: var(--na-primary); box-shadow: 0 0 0 3px var(--na-primary-glow); outline: none; }
+.toolbar .checkline { display: flex; align-items: center; gap: 8px; }
+
+/* Toggle switch — Только низкие остатки */
+.toggle-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  align-self: flex-end;
+  min-height: 40px !important;
+  margin-bottom: 0 !important;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--na-text-muted) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+}
+.toggle-label input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  background: var(--na-bg);
+  border: 1.5px solid var(--na-border);
+  border-radius: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--na-text-muted);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.toggle-label input:checked + .toggle-track {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  border-color: transparent;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.15), 0 0 14px var(--na-primary-glow);
+}
+.toggle-label input:checked + .toggle-track .toggle-thumb {
+  left: calc(100% - 20px);
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(99,102,241,0.5);
+}
+.toggle-label input:focus-visible + .toggle-track {
+  outline: 2px solid var(--na-primary);
+  outline-offset: 2px;
+}
+.toggle-text {
+  transition: color 0.3s;
+}
+.toggle-label input:checked ~ .toggle-text {
+  color: var(--na-text) !important;
+}
+@media (max-width: 640px) {
+  .toggle-label {
+    gap: 8px !important;
+    font-size: 0.78rem !important;
+  }
+  .toggle-track {
+    width: 38px;
+    height: 20px;
+  }
+  .toggle-thumb {
+    width: 14px;
+    height: 14px;
+  }
+  .toggle-label input:checked + .toggle-track .toggle-thumb {
+    left: calc(100% - 16px);
+  }
+}
+
+.grid.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 24px; }
+.card.stat {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 16px 18px; text-align: center; transition: all 0.25s;
+}
+.card.stat:hover { border-color: rgba(99,102,241,0.3); box-shadow: 0 0 20px var(--na-primary-glow); }
+.card.stat .muted { color: var(--na-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.card.stat .value { color: #f1f5f9; font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+
+.report-dashboard {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 14px;
+  padding: 20px; margin: 16px 24px;
+}
+.dashboard-title {
+  display: flex; align-items: center; gap: 10px;
+  color: #f1f5f9; font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;
+}
+.dashboard-title svg { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+.dashboard-live-badge {
+  background: linear-gradient(135deg, var(--na-danger), #fb7185);
+  color: #fff; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em;
+  padding: 3px 10px; border-radius: 12px;
+  animation: livePulse 2s ease-in-out infinite;
+  box-shadow: 0 0 12px var(--na-danger-glow);
+}
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 8px var(--na-danger-glow); }
+  50% { box-shadow: 0 0 24px rgba(244,63,94,0.6); }
+}
+
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dashboard-card {
+  background: var(--na-surface); backdrop-filter: blur(8px);
+  border: 1px solid var(--na-glass-border); border-radius: 10px;
+  padding: 14px; transition: all 0.2s;
+}
+.dashboard-card:hover { border-color: rgba(99,102,241,0.25); }
+.dashboard-card.wide { grid-column: 1 / -1; }
+.dashboard-card h3 { color: var(--na-text-muted); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+.chart-container {
+  position: relative; height: 260px;
+  border-radius: 8px; padding: 2px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.1), rgba(14,165,233,0.1));
+}
+.chart-container canvas { border-radius: 6px; }
+.chart-container-wide { height: 300px; }
+
+.grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 24px; }
+.card {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 14px;
+  padding: 20px;
+}
+.card h2 { color: #f1f5f9; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card h2 svg { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08));
+  color: var(--na-text-muted); font-weight: 600; text-transform: uppercase;
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  padding: 12px 14px; border-bottom: 1px solid var(--na-border); text-align: left;
+}
+tbody tr { border-bottom: 1px solid var(--na-border); transition: background 0.15s; }
+tbody tr:hover { background: rgba(99,102,241,0.06); }
+tbody td { padding: 10px 14px; color: var(--na-text); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pill.ok { background: rgba(16,185,129,0.15); color: #34d399; }
+.pill.ok::before { background: #10b981; box-shadow: 0 0 6px var(--na-success-glow); }
+.pill.danger { background: rgba(244,63,94,0.15); color: #fb7185; }
+.pill.danger::before { background: #f43f5e; box-shadow: 0 0 6px var(--na-danger-glow); }
+.pill.warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.pill.warn::before { background: #f59e0b; box-shadow: 0 0 6px var(--na-accent-glow); }
+.pill.info { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+.pill.info::before { background: #6366f1; box-shadow: 0 0 6px var(--na-primary-glow); }
+
+.bar { background: rgba(148,163,184,0.08); border-radius: 4px; height: 8px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--na-primary), var(--na-accent)); }
+
+.muted { color: var(--na-text-muted); }
+
+.export-icon { opacity: 0.7; }
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Отчеты
+      </h1>
+      <div class="page-subtitle">Аналитика и выгрузка данных</div>
+    </div>
+    <div class="table-actions">
+      <a class="btn secondary" href="{{ path('reports_warehouse', filters|merge({format: 'pdf'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        PDF
+      </a>
+      <a class="btn secondary" href="{{ path('reports_warehouse', filters|merge({format: 'xlsx'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        Excel
+      </a>
+      <a class="btn secondary" href="{{ path('reports_warehouse', filters|merge({format: 'html_download'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        HTML
+      </a>
+      <a class="btn secondary" href="{{ path('reports_warehouse', filters|merge({format: 'docx'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        DOCX
+      </a>
+    </div>
+  </div>
+
+  <nav class="report-tabs">
+    <a class="report-tab" href="{{ path('reports_orders') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Заказы
+    </a>
+    <a class="report-tab" href="{{ path('reports_profitability') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Прибыльность блюд
+    </a>
+    <a class="report-tab active" href="{{ path('reports_warehouse') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Склад и поставки
+    </a>
+  </nav>
+
+  <form class="toolbar" method="get">
+    <label>Продукт <input name="q" value="{{ filters.q }}" placeholder="Название продукта"></label>
+    <label>Статус заявки
+      <select name="status">
+        <option value="">Все</option>
+        <option value="В пути" {% if filters.status == 'В пути' %}selected{% endif %}>В пути</option>
+        <option value="Получено" {% if filters.status == 'Получено' %}selected{% endif %}>Получено</option>
+      </select>
+    </label>
+    <label>Поставщик
+      <select name="supplier_id">
+        <option value="">Все</option>
+        {% for supplier in suppliers %}
+          <option value="{{ supplier.supplier_id }}" {% if filters.supplier_id == supplier.supplier_id ~ '' %}selected{% endif %}>{{ supplier.supplier_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Поставки с <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+    <label>Поставки по <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+    <label class="toggle-label">
+      <input type="checkbox" name="low" value="1" {% if filters.low == '1' %}checked{% endif %}>
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <span class="toggle-text">Только низкие остатки</span>
+    </label>
+    <button class="btn" type="submit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Сформировать
+    </button>
+    <a class="btn secondary" href="{{ path('reports_warehouse') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      Сброс
+    </a>
+  </form>
+
+  {# Stats #}
+  <section class="grid stats">
+    <div class="card stat" id="stat-products"><div class="muted">Продуктов</div><div class="value">{{ report.products_count }}</div></div>
+    <div class="card stat" id="stat-low"><div class="muted">Низкие остатки</div><div class="value" style="{{ report.low_count > 0 ? 'color:var(--na-danger)' : '' }}">{{ report.low_count }}</div></div>
+    <div class="card stat" id="stat-total"><div class="muted">Всего на складе</div><div class="value">{{ report.total_quantity|number_format(0, ',', ' ') }}</div></div>
+    <div class="card stat" id="stat-pending"><div class="muted">Заявок в пути</div><div class="value">{{ report.pending_requests }}</div></div>
+  </section>
+
+  {# Interactive Dashboard — enhanced #}
+  <section class="report-dashboard">
+    <h2 class="dashboard-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Интерактивный дашборд
+      <span class="dashboard-live-badge">LIVE</span>
+    </h2>
+    <div class="dashboard-grid">
+      <div class="card dashboard-card">
+        <h3>Состояние остатков</h3>
+        <div class="chart-container"><canvas id="chartStockStatus"></canvas></div>
+      </div>
+      <div class="card dashboard-card">
+        <h3>Поставки по поставщикам</h3>
+        <div class="chart-container"><canvas id="chartSupplierVolume"></canvas></div>
+      </div>
+      <div class="card dashboard-card wide">
+        <h3>Уровень запасов (топ продуктов)</h3>
+        <div class="chart-container chart-container-wide"><canvas id="chartStockLevels"></canvas></div>
+      </div>
+      <div class="card dashboard-card">
+        <h3>Соотношение остатков</h3>
+        <div class="chart-container"><canvas id="chartStockRatio"></canvas></div>
+      </div>
+      <div class="card dashboard-card">
+        <h3>Заявки по статусам</h3>
+        <div class="chart-container"><canvas id="chartRequestStatus"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid two" style="margin-top:16px">
+    <div class="card">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Остатки продуктов
+      </h2>
+      <table>
+        <thead><tr><th>Продукт</th><th>Остаток</th><th>Минимум</th><th>Пополнение</th><th>Состояние</th></tr></thead>
+        <tbody>
+        {% for item in report.stock %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity|number_format(2, ',', ' ') }}</td>
+            <td>{{ item.min_quantity|number_format(2, ',', ' ') }}</td>
+            <td>{{ item.last_restock_date ?: 'Нет данных' }}</td>
+            <td>{% if item.is_low %}<span class="pill danger">Нужно пополнить</span>{% else %}<span class="pill ok">Достаточно</span>{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="muted">Склад пуст</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        Объем поставок по поставщикам
+      </h2>
+      <table>
+        <thead><tr><th>Поставщик</th><th>Заявок</th><th>Количество</th><th>Диаграмма</th></tr></thead>
+        <tbody>
+        {% for row in report.by_supplier %}
+          <tr>
+            <td>{{ row.supplier_name }}</td>
+            <td>{{ row.requests_count }}</td>
+            <td>{{ row.total_products|number_format(2, ',', ' ') }}</td>
+            <td><div class="bar"><span style="width: {{ row.total_products / report.max_supplier_total * 100 }}%"></span></div></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">Нет данных по поставщикам</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px;margin-left:24px;margin-right:24px">
+    <h2>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      Последние заявки поставщикам
+    </h2>
+    <table>
+      <thead><tr><th>Дата</th><th>Поставщик</th><th>Менеджер</th><th>Состав</th><th>Статус</th></tr></thead>
+      <tbody>
+      {% for request in report.requests %}
+        <tr>
+          <td>{{ request.request_date }}</td>
+          <td>{{ request.supplier_name }}</td>
+          <td>{{ request.manager_full_name }}</td>
+          <td>{{ request.products ?: 'Состав не указан' }}</td>
+          <td><span class="pill {% if request.status == 'Получено' %}ok{% else %}warn{% endif %}">{{ request.status }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Заявки еще не создавались</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+  (function() {
+    var filters = {{ filters|json_encode|raw }};
+    var apiBase = '{{ path("reports_warehouse_chart_data") }}';
+
+    function buildQueryString(f) {
+      var parts = [];
+      for (var k in f) { if (f[k]) parts.push(k + '=' + encodeURIComponent(f[k])); }
+      return parts.length ? '?' + parts.join('&') : '';
+    }
+
+    function fmtNum(v) {
+      if (v >= 1000) return Math.round(v).toLocaleString('ru-RU');
+      return v;
+    }
+
+    var chartColors = [
+      'rgba(99,102,241,0.8)', 'rgba(245,158,11,0.6)', 'rgba(14,165,233,0.8)',
+      'rgba(244,63,94,0.8)', 'rgba(16,185,129,0.8)', 'rgba(139,92,246,0.8)',
+      'rgba(236,72,153,0.8)', 'rgba(6,182,212,0.8)', 'rgba(245,158,11,0.85)',
+      'rgba(99,102,241,0.85)', 'rgba(16,185,129,0.85)', 'rgba(244,63,94,0.85)'
+    ];
+
+    var tooltipConfig = {
+      backgroundColor: 'rgba(15,23,42,0.95)',
+      titleFont: { size: 12, family: 'Inter' },
+      bodyFont: { size: 12, family: 'Inter' },
+      padding: 12, cornerRadius: 8, displayColors: true, boxPadding: 4,
+    };
+
+    var legendConfig = {
+      position: 'bottom',
+      labels: { font: { size: 11, family: 'Inter', weight: '500' }, padding: 14, usePointStyle: true, pointStyle: 'rectRounded', color: '#94a3b8' }
+    };
+
+    var stockStatusChart = null;
+    var supplierVolumeChart = null;
+    var stockLevelsChart = null;
+    var stockRatioChart = null;
+    var requestStatusChart = null;
+
+    function createGradient(ctx, c1, c2) {
+      var g = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+      g.addColorStop(0, c1); g.addColorStop(1, c2); return g;
+    }
+
+    function renderCharts(data) {
+      document.querySelector('#stat-products .value').textContent = data.stats.products_count;
+      var lowEl = document.querySelector('#stat-low .value');
+      lowEl.textContent = data.stats.low_count;
+      lowEl.style.color = data.stats.low_count > 0 ? 'var(--na-danger)' : '';
+      document.querySelector('#stat-total .value').textContent = fmtNum(data.stats.total_quantity);
+      document.querySelector('#stat-pending .value').textContent = data.stats.pending_requests;
+
+      // 1. Stock status — doughnut with center text
+      var ssCtx = document.getElementById('chartStockStatus').getContext('2d');
+      if (stockStatusChart) stockStatusChart.destroy();
+      stockStatusChart = new Chart(ssCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Достаточно', 'Нужно пополнить'],
+          datasets: [{
+            data: [data.stock_status.ok, data.stock_status.low],
+            backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(244,63,94,0.8)'],
+            borderWidth: 3, borderColor: 'rgba(30,41,59,0.9)', hoverOffset: 8,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '58%',
+          animation: { animateRotate: true, duration: 1000 },
+          plugins: {
+            legend: legendConfig,
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' ' + c.label + ': ' + c.parsed + ' продуктов'; } }
+            })
+          }
+        },
+        plugins: [{
+          id: 'centerText',
+          beforeDraw: function(chart) {
+            var ctx2 = chart.ctx, w = chart.width, h = chart.height;
+            ctx2.save();
+            ctx2.font = '700 22px Inter'; ctx2.fillStyle = '#e2e8f0';
+            ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle';
+            ctx2.fillText(data.stats.products_count, w / 2, h / 2 - 6);
+            ctx2.font = '500 10px Inter'; ctx2.fillStyle = '#94a3b8';
+            ctx2.fillText('продуктов', w / 2, h / 2 + 12);
+            ctx2.restore();
+          }
+        }]
+      });
+
+      // 2. Supplier volume — bar chart with gradient
+      var supLabels = data.by_supplier.map(function(d) { return d.supplier_name; });
+      var supValues = data.by_supplier.map(function(d) { return d.total_products; });
+      var supCtx = document.getElementById('chartSupplierVolume').getContext('2d');
+      if (supplierVolumeChart) supplierVolumeChart.destroy();
+
+      var supGradients = supLabels.map(function(_, i) {
+        return createGradient(supCtx, chartColors[i % chartColors.length], chartColors[i % chartColors.length].replace(/0\.\d+\)/, '0.35)'));
+      });
+
+      supplierVolumeChart = new Chart(supCtx, {
+        type: 'bar',
+        data: {
+          labels: supLabels,
+          datasets: [{
+            label: 'Объем поставок',
+            data: supValues,
+            backgroundColor: supGradients,
+            borderColor: chartColors.slice(0, supLabels.length),
+            borderWidth: 1, borderRadius: 6, borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 800, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { display: false },
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' Объем: ' + fmtNum(c.parsed.y); } }
+            })
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8', maxRotation: 45 } }
+          }
+        }
+      });
+
+      // 3. Stock levels — horizontal grouped bar (quantity + min)
+      var topStock = data.stock_levels.slice(0, 12);
+      var slLabels = topStock.map(function(d) { return d.product_name; });
+      var slQuantities = topStock.map(function(d) { return d.quantity; });
+      var slMinQuantities = topStock.map(function(d) { return d.min_quantity; });
+      var slCtx = document.getElementById('chartStockLevels').getContext('2d');
+      if (stockLevelsChart) stockLevelsChart.destroy();
+
+      var slGradQty = createGradient(slCtx, 'rgba(99,102,241,0.85)', 'rgba(99,102,241,0.35)');
+      var slGradMin = createGradient(slCtx, 'rgba(245,158,11,0.85)', 'rgba(245,158,11,0.35)');
+
+      stockLevelsChart = new Chart(slCtx, {
+        type: 'bar',
+        data: {
+          labels: slLabels,
+          datasets: [
+            { label: 'Остаток', data: slQuantities, backgroundColor: slGradQty, borderColor: 'rgba(99,102,241,1)', borderWidth: 1, borderRadius: 4 },
+            { label: 'Минимум', data: slMinQuantities, backgroundColor: slGradMin, borderColor: 'rgba(245,158,11,1)', borderWidth: 1, borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+          animation: { duration: 800 },
+          plugins: {
+            legend: Object.assign({}, legendConfig, { position: 'top' }),
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmtNum(c.parsed.x); } }
+            })
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 4. Stock ratio — pie chart
+      var ratioCtx = document.getElementById('chartStockRatio').getContext('2d');
+      if (stockRatioChart) stockRatioChart.destroy();
+      stockRatioChart = new Chart(ratioCtx, {
+        type: 'pie',
+        data: {
+          labels: ['Достаточно', 'Нужно пополнить'],
+          datasets: [{
+            data: [data.stock_status.ok, data.stock_status.low],
+            backgroundColor: ['rgba(16,185,129,0.8)', 'rgba(244,63,94,0.8)'],
+            borderWidth: 3, borderColor: 'rgba(30,41,59,0.9)', hoverOffset: 10,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 800, animateRotate: true },
+          plugins: {
+            legend: legendConfig,
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) {
+                var total = c.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                var pct = total > 0 ? (c.parsed / total * 100).toFixed(1) : 0;
+                return ' ' + c.label + ': ' + c.parsed + ' (' + pct + '%)';
+              }}
+            })
+          }
+        }
+      });
+
+      // 5. Request status — bar chart
+      var reqCtx = document.getElementById('chartRequestStatus').getContext('2d');
+      if (requestStatusChart) requestStatusChart.destroy();
+
+      var reqGrad1 = createGradient(reqCtx, 'rgba(16,185,129,0.85)', 'rgba(16,185,129,0.35)');
+      var reqGrad2 = createGradient(reqCtx, 'rgba(245,158,11,0.85)', 'rgba(245,158,11,0.35)');
+
+      requestStatusChart = new Chart(reqCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Получено', 'В пути'],
+          datasets: [{
+            label: 'Заявки',
+            data: [
+              data.by_supplier.reduce(function(s, d) { return s + d.requests_count; }, 0),
+              data.stats.pending_requests
+            ],
+            backgroundColor: [reqGrad1, reqGrad2],
+            borderColor: ['rgba(16,185,129,1)', 'rgba(245,158,11,1)'],
+            borderWidth: 1, borderRadius: 6, borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 800 },
+          plugins: {
+            legend: { display: false },
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' Заявок: ' + c.parsed.y; } }
+            })
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Inter', weight: '600' }, color: '#94a3b8' } }
+          }
+        }
+      });
+    }
+
+    function fetchData() {
+      fetch(apiBase + buildQueryString(filters))
+        .then(function(r) { return r.json(); })
+        .then(renderCharts)
+        .catch(function(err) { console.error('Dashboard fetch error:', err); });
+    }
+
+    fetchData();
+    setInterval(fetchData, 30000);
+  })();
+  </script>
+{% endblock %}

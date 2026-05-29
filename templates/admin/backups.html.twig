@@ -1,0 +1,252 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Резервное копирование — Администрирование{% endblock %}
+
+{% block body %}
+<style>
+/* ── Noir Amethyst Theme ── */
+:root {
+  --na-bg: #0f172a;
+  --na-bg2: #1e293b;
+  --na-surface: rgba(30,41,59,0.75);
+  --na-primary: #6366f1;
+  --na-primary-glow: rgba(99,102,241,0.35);
+  --na-accent: #f59e0b;
+  --na-accent-glow: rgba(245,158,11,0.3);
+  --na-danger: #f43f5e;
+  --na-danger-glow: rgba(244,63,94,0.3);
+  --na-success: #10b981;
+  --na-success-glow: rgba(16,185,129,0.3);
+  --na-text: #e2e8f0;
+  --na-text-muted: #94a3b8;
+  --na-border: rgba(148,163,184,0.12);
+  --na-glass: rgba(30,41,59,0.55);
+  --na-glass-border: rgba(148,163,184,0.1);
+}
+
+body { background: var(--na-bg); color: var(--na-text); }
+
+.topline {
+  background: linear-gradient(135deg, var(--na-bg2), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--na-border);
+  padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.topline h1 {
+  color: #f1f5f9; font-size: 1.5rem; font-weight: 700;
+  display: flex; align-items: center; gap: 10px;
+}
+.topline h1 svg { color: var(--na-primary); filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+.page-subtitle { color: var(--na-text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+.btn {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  color: #fff; border: none; border-radius: 8px; padding: 8px 18px;
+  font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 12px var(--na-primary-glow); transition: all 0.2s;
+}
+.btn:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.5); transform: translateY(-1px); }
+.btn.secondary {
+  background: var(--na-surface); color: var(--na-text);
+  border: 1px solid var(--na-border); box-shadow: none;
+}
+.btn.secondary:hover { border-color: var(--na-primary); box-shadow: 0 0 12px var(--na-primary-glow); }
+.btn.danger {
+  background: linear-gradient(135deg, var(--na-danger), #fb7185);
+  box-shadow: 0 2px 12px var(--na-danger-glow);
+}
+.btn.danger:hover { box-shadow: 0 4px 20px rgba(244,63,94,0.5); transform: translateY(-1px); }
+
+.table-wrap { overflow-x: auto; margin: 16px 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08));
+  color: var(--na-text-muted); font-weight: 600; text-transform: uppercase;
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  padding: 12px 14px; border-bottom: 1px solid var(--na-border); text-align: left;
+}
+.sort-th { cursor: pointer; }
+.sort-icon { font-size: 10px; opacity: 0.6; }
+
+tbody tr { border-bottom: 1px solid var(--na-border); transition: background 0.15s; }
+tbody tr:hover { background: rgba(99,102,241,0.06); }
+tbody td { padding: 10px 14px; color: var(--na-text); vertical-align: middle; }
+
+/* Type pills — gradient backgrounds */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* Manual = amber gradient */
+.pill.warn {
+  background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(245,158,11,0.1));
+  color: #fbbf24;
+  border: 1px solid rgba(245,158,11,0.3);
+}
+.pill.warn::before { background: #f59e0b; box-shadow: 0 0 6px var(--na-accent-glow); }
+
+/* Auto = indigo gradient */
+.pill.info {
+  background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(99,102,241,0.1));
+  color: #a5b4fc;
+  border: 1px solid rgba(99,102,241,0.3);
+}
+.pill.info::before { background: #6366f1; box-shadow: 0 0 6px var(--na-primary-glow); }
+
+.table-actions { display: flex; gap: 6px; align-items: center; }
+
+.muted { color: var(--na-text-muted); }
+
+/* Backup icon in row */
+.backup-row-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1));
+  border: 1px solid rgba(99,102,241,0.2);
+  color: var(--na-primary); margin-right: 8px; vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Timestamp */
+.backup-timestamp {
+  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+  font-size: 0.75rem; color: var(--na-text-muted);
+  background: var(--na-bg); padding: 3px 8px; border-radius: 4px;
+  white-space: nowrap; border: 1px solid var(--na-border);
+}
+
+/* Modal / Dialog */
+dialog {
+  background: var(--na-bg2); color: var(--na-text);
+  border: 1px solid var(--na-glass-border); border-radius: 16px;
+  padding: 0; width: 480px; max-width: 95vw;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+dialog::backdrop { background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); }
+.modal-head {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+  border-radius: 16px 16px 0 0;
+}
+.modal-head h2 { color: #fff; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.modal-head .btn.secondary {
+  background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+}
+.modal-body { padding: 20px; }
+.modal-body label {
+  color: var(--na-text-muted); font-size: 0.85rem; font-weight: 500; display: block;
+}
+.modal-body input[type="text"],
+.modal-body input:not([type]) {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 8px; padding: 10px 14px; width: 100%; margin-top: 8px; font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.modal-body input:focus {
+  border-color: var(--na-primary); box-shadow: 0 0 0 3px var(--na-primary-glow); outline: none;
+}
+.modal-foot {
+  padding: 14px 20px; display: flex; justify-content: flex-end; gap: 10px;
+  border-top: 1px solid var(--na-border);
+}
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Резервное копирование
+      </h1>
+      <div class="page-subtitle">Управление резервными копиями базы данных</div>
+    </div>
+    <button class="btn" type="button" onclick="openModal('create-backup')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Создать копию
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="sortable-table">
+      <thead>
+        <tr>
+          <th data-col="0" class="sort-th">ID <span class="sort-icon">⇕</span></th>
+          <th data-col="1" class="sort-th">Дата создания <span class="sort-icon">⇕</span></th>
+          <th>Тип</th>
+          <th>Метка</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for backup in backups %}
+        <tr>
+          <td>
+            <span class="backup-row-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </span>
+            {{ backup.id }}
+          </td>
+          <td><span class="backup-timestamp">{{ backup.created_at|date('d.m.Y H:i:s') }}</span></td>
+          <td>
+            {% if backup.is_manual %}
+              <span class="pill warn">Ручная</span>
+            {% else %}
+              <span class="pill info">Автоматическая</span>
+            {% endif %}
+          </td>
+          <td style="word-break:break-word;white-space:normal;font-size:13px">{{ backup.label }}</td>
+          <td>
+            <div class="table-actions">
+              <form method="post" action="{{ path('admin_backup_restore', {id: backup.id}) }}" onsubmit="return confirm('Внимание! Восстановление резервной копии отменит все изменения, сделанные после её создания. Продолжить?')">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+                <button class="btn secondary" type="submit" style="font-size:12px;padding:0 10px">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+                  Восстановить
+                </button>
+              </form>
+              <form method="post" action="{{ path('admin_backup_delete', {id: backup.id}) }}" onsubmit="return confirm('Удалить резервную копию от {{ backup.created_at|date('d.m.Y H:i') }}? Это действие необратимо.')">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+                <button class="btn danger" type="submit" style="font-size:12px;padding:0 10px">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                  Удалить
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Резервные копии пока не созданы</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <dialog id="create-backup">
+    <form method="post" action="{{ path('admin_backup_create') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+      <div class="modal-head">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          Создание резервной копии
+        </h2>
+        <button class="btn secondary" type="button" onclick="closeModal('create-backup')">Закрыть</button>
+      </div>
+      <div class="modal-body">
+        <label>
+          Описание (необязательно)
+          <input name="label" placeholder="Например: Перед обновлением данных" maxlength="255">
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" type="button" onclick="closeModal('create-backup')">Отмена</button>
+        <button class="btn" type="submit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Создать копию
+        </button>
+      </div>
+    </form>
+  </dialog>
+{% endblock %}

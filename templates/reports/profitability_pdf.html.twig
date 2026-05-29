@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { margin: 15mm; }
+    body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #172033; line-height: 1.4; }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #0f172a; border-bottom: 2px solid #0d9488; padding-bottom: 8px; }
+    h2 { margin: 20px 0 8px; font-size: 13px; color: #0f172a; border-left: 3px solid #0d9488; padding-left: 8px; }
+    .filters-line { font-size: 9px; color: #64748b; margin-bottom: 12px; }
+    .section-gap { margin-top: 18px; }
+    p.intro, p.conclusion { font-size: 10px; text-align: justify; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; font-size: 9px; }
+    th { background: #eef2f7; font-weight: 700; text-transform: uppercase; font-size: 8px; color: #64748b; }
+    .swot-heading { font-weight: 700; font-size: 10px; margin: 6px 0 2px; }
+    .swot-strengths { color: #16a34a; }
+    .swot-weaknesses { color: #dc2626; }
+    .swot-item { font-size: 9px; margin: 2px 0 2px 14px; text-indent: -14px; padding-left: 14px; }
+    td.right, th.right { text-align: right; }
+    tr.total-row { background: #eef2f7; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <h1>Аналитический отчет по прибыльности блюд</h1>
+
+  <div class="filters-line">
+    Период: с {{ filters.date_from }} по {{ filters.date_to }}{% if filters.manager_name is defined and filters.manager_name %} | Менеджер: {{ filters.manager_name }}{% endif %}{% if filters.price_category %} | Категория: {{ filters.price_category }}{% endif %}
+  </div>
+
+  {# ─── Введение ─── #}
+  <p class="intro">
+    Настоящий аналитический отчет посвящен исследованию маржинальности блюд и меню-инжинирингу — управленческой методологии, направленной на оптимизацию ассортимента на основе показателей прибыльности и популярности. В рамках анализа произведен расчет валовой прибыли по каждой позиции, определена структура доходов по ценовым категориям, выявлены лидеры и аутсайдеры по совокупной рентабельности. Результаты представлены в табличной форме с расчетом долевых показателей и средних значений.
+  </p>
+
+  {# ─── Ключевые показатели ─── #}
+  <div class="section-gap">
+    <h2>Ключевые показатели</h2>
+    <table>
+      <thead>
+        <tr><th>Показатель</th><th class="right">Значение</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Блюд в анализе</td>
+          <td class="right">{{ report.items|length }}</td>
+        </tr>
+        <tr>
+          <td>Общее количество проданных порций</td>
+          <td class="right">{{ total_sold|number_format(0, ',', ' ') }}</td>
+        </tr>
+        <tr>
+          <td>Совокупная прибыль</td>
+          <td class="right">{{ total_overall_profit|number_format(2, ',', ' ') }} руб.</td>
+        </tr>
+        <tr>
+          <td>Средняя прибыль на порцию</td>
+          <td class="right">{{ total_sold > 0 ? (total_overall_profit / total_sold)|number_format(2, ',', ' ') : '0,00' }} руб.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# ─── Прибыль по категориям ─── #}
+  {% if report.by_category|length > 0 %}
+  {% set totalCatProfit = 0 %}
+  {% for row in report.by_category %}{% set totalCatProfit = totalCatProfit + row.total_profit %}{% endfor %}
+  <div class="section-gap">
+    <h2>Анализ по ценовым категориям</h2>
+    <table>
+      <thead>
+        <tr><th>Категория</th><th class="right">Блюд</th><th class="right">Продано</th><th class="right">Прибыль, руб.</th><th class="right">Доля, %</th></tr>
+      </thead>
+      <tbody>
+      {% for row in report.by_category %}
+        <tr>
+          <td>{{ row.category }}</td>
+          <td class="right">{{ row.dish_count }}</td>
+          <td class="right">{{ row.total_sold|number_format(0, ',', ' ') }}</td>
+          <td class="right">{{ row.total_profit|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ totalCatProfit > 0 ? (row.total_profit / totalCatProfit * 100)|number_format(1, ',', ' ') : '0,0' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Топ блюд по прибыли ─── #}
+  {% if report.top_dishes|length > 0 %}
+  <div class="section-gap">
+    <h2>Наиболее прибыльные блюда</h2>
+    <table>
+      <thead>
+        <tr><th>Блюдо</th><th class="right">Маржа, руб.</th><th class="right">Продано</th><th class="right">Общая прибыль, руб.</th></tr>
+      </thead>
+      <tbody>
+      {% for row in report.top_dishes %}
+        <tr>
+          <td>{{ row.dish_name }}</td>
+          <td class="right">{{ row.profit|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ row.total_sold|number_format(0, ',', ' ') }}</td>
+          <td class="right">{{ row.total_profit|number_format(2, ',', ' ') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Сильные и слабые стороны ─── #}
+  <div class="section-gap">
+    <h2>Выявленные сильные и слабые стороны</h2>
+
+    <div class="swot-heading swot-strengths">Сильные стороны:</div>
+    {% if total_sold > 0 %}
+    <div class="swot-item">&#8226; Совокупная прибыль за период составила {{ total_overall_profit|number_format(2, ',', ' ') }} руб. при реализации {{ total_sold|number_format(0, ',', ' ') }} порций, что подтверждает устойчивый спрос на продукцию.</div>
+    {% endif %}
+    {% if report.top_dishes|length > 0 %}
+    <div class="swot-item">&#8226; Выявлено {{ report.top_dishes|length }} наиболее прибыльных позиций, формирующих значительную долю дохода — данные блюда являются драйверами меню и подлежат приоритетному продвижению.</div>
+    {% endif %}
+    {% if report.by_category|length > 1 %}
+    <div class="swot-item">&#8226; Прибыль распределена по {{ report.by_category|length }} ценовым категориям, что свидетельствует о сбалансированности ассортимента и снижении зависимости от единственного сегмента.</div>
+    {% endif %}
+    {% if total_sold > 0 and (total_overall_profit / total_sold) > 0 %}
+    <div class="swot-item">&#8226; Средняя прибыль на порцию составляет {{ (total_overall_profit / total_sold)|number_format(2, ',', ' ') }} руб., что характеризует приемлемый уровень маржинальности меню.</div>
+    {% endif %}
+
+    <div class="swot-heading swot-weaknesses">Слабые стороны:</div>
+    {% if report.by_category|length > 0 and totalCatProfit > 0 %}
+      {% set maxCatProfit = 0 %}{% set maxCatName = '' %}
+      {% for row in report.by_category %}{% if row.total_profit > maxCatProfit %}{% set maxCatProfit = row.total_profit %}{% set maxCatName = row.category %}{% endif %}{% endfor %}
+      {% if maxCatProfit / totalCatProfit > 0.7 %}
+    <div class="swot-item">&#8226; Категория «{{ maxCatName }}» формирует {{ (maxCatProfit / totalCatProfit * 100)|number_format(1, ',', ' ') }}% совокупной прибыли, что создает концентрационный риск и делает предприятие уязвимым при изменении предпочтений клиентов.</div>
+      {% endif %}
+    {% endif %}
+    {% if report.items|length > 0 %}
+      {% set lowProfitCount = 0 %}
+      {% for item in report.items %}{% if item.profit <= 0 %}{% set lowProfitCount = lowProfitCount + 1 %}{% endif %}{% endfor %}
+      {% if lowProfitCount > 0 %}
+    <div class="swot-item">&#8226; Обнаружено {{ lowProfitCount }} блюд с нулевой или отрицательной маржинальностью, что свидетельствует о необходимости пересмотра ценообразования или исключения позиций из меню.</div>
+      {% endif %}
+    {% endif %}
+    {% if report.items|length > 0 and total_sold > 0 %}
+      {% set avgProfit = total_overall_profit / total_sold %}
+      {% set belowAvgCount = 0 %}
+      {% for item in report.items %}{% if item.total_sold > 0 and (item.total_profit / item.total_sold) < avgProfit * 0.5 %}{% set belowAvgCount = belowAvgCount + 1 %}{% endif %}{% endfor %}
+      {% if belowAvgCount > 0 %}
+    <div class="swot-item">&#8226; {{ belowAvgCount }} блюд имеют удельную прибыль ниже 50% от среднего показателя по меню, что снижает общую рентабельность и требует оптимизации себестоимости или пересмотра отпускных цен.</div>
+      {% endif %}
+    {% endif %}
+    {% if report.by_category|length == 1 %}
+    <div class="swot-item">&#8226; Вся прибыль сосредоточена в единственной ценовой категории, что ограничивает возможности ценовой сегментации и повышает риски при изменении рыночной конъюнктуры.</div>
+    {% endif %}
+  </div>
+
+  {# ─── Заключение ─── #}
+  <div class="section-gap">
+    <h2>Заключение и рекомендации</h2>
+    <p class="conclusion">
+      Анализ прибыльности блюд показал, что за рассматриваемый период совокупная валовая прибыль составила {{ total_overall_profit|number_format(2, ',', ' ') }} руб. при реализации {{ total_sold|number_format(0, ',', ' ') }} порций. Средняя маржа на порцию — {{ total_sold > 0 ? (total_overall_profit / total_sold)|number_format(2, ',', ' ') : '0,00' }} руб. Рекомендуется провести меню-инжиниринг с целью выделения «звезд» меню (высокая маржинальность и популярность) и позиций-«собак» (низкие показатели по обоим критериям). Для блюд с отрицательной или нулевой маржой целесообразно пересмотреть рецептуру или ценообразование. При высокой концентрации прибыли в отдельных категориях следует рассмотреть возможность введения кросс-продаж и специального предложения для стимулирования спроса на менее популярные, но маржинальные позиции.
+    </p>
+  </div>
+
+  {# ─── Приложение: Полная детализация ─── #}
+  {% if report.items|length > 0 %}
+  <div class="section-gap">
+    <h2>Приложение. Полная детализация по блюдам</h2>
+    <table>
+      <thead>
+        <tr><th>Блюдо</th><th>Категория</th><th class="right">Себестоимость</th><th class="right">Цена</th><th class="right">Маржа</th><th class="right">Продано</th><th class="right">Общая прибыль</th></tr>
+      </thead>
+      <tbody>
+      {% for item in report.items %}
+        <tr>
+          <td>{{ item.dish_name }}</td>
+          <td>{{ item.price_category }}</td>
+          <td class="right">{{ item.cost_price|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ item.sale_price|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ item.profit|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ item.total_sold }}</td>
+          <td class="right">{{ item.total_profit|number_format(2, ',', ' ') }}</td>
+        </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="5">Итого</td>
+        <td class="right">{{ total_sold|number_format(0, ',', ' ') }}</td>
+        <td class="right">{{ total_overall_profit|number_format(2, ',', ' ') }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</body>
+</html>

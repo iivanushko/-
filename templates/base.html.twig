@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="ru" data-status-done="{{ STATUS_DONE }}" data-status-cancelled="{{ STATUS_CANCELLED }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ivan Ivanushko & Maxim Adamenko Luxury Gastronomy Catering — Система управления банкетными заказами">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>{% block title %}II&MA Luxury Gastronomy{% endblock %}</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* ═══════════════════════════════════════════════
+       Noir Amethyst v2 — Base Template Styles
+       ═══════════════════════════════════════════════ */
+
+    /* ── Animated cosmic gradient background for main content ── */
+    @keyframes meshShift {
+      0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%, 0% 50%; }
+      25% { background-position: 100% 50%, 0% 50%, 100% 0%, 100% 50%; }
+      50% { background-position: 50% 100%, 50% 0%, 0% 100%, 50% 100%; }
+      75% { background-position: 0% 50%, 100% 50%, 50% 0%, 100% 0%; }
+    }
+
+    main {
+      background:
+        radial-gradient(ellipse 120% 80% at 80% 10%, rgba(99,102,241,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse 100% 60% at 20% 90%, rgba(139,92,246,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse 80% 80% at 50% 50%, rgba(245,158,11,0.02) 0%, transparent 50%),
+        linear-gradient(160deg,
+          #0a0e1a 0%, #0e1228 20%, #0a0e1a 35%,
+          #100e28 50%, #0a0e1a 65%, #0c1324 80%, #0a0e1a 100%);
+      background-size: 200% 200%, 200% 200%, 200% 200%, 400% 400%;
+      animation: meshShift 45s ease infinite;
+    }
+
+    /* ── Sidebar ambient glow ── */
+    .sidebar {
+      position: relative;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      animation: sidebarAmbientShift 8s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    /* ── Brand section ── */
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 16px 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      flex-shrink: 0;
+      animation: gentleHoverFloat 5s ease-in-out infinite;
+    }
+
+    .brand-text-main {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #c7d2fe 0%, #6366f1 30%, #a78bfa 60%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      filter: drop-shadow(0 0 8px rgba(99,102,241,0.3));
+    }
+
+    .brand-subtitle {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #f59e0b;
+      opacity: 0.7;
+      text-align: center;
+    }
+
+    .brand-legal {
+      font-size: 7.5px;
+      color: #475569;
+      letter-spacing: 0.5px;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* ── Mobile brand ── */
+    .brand-mobile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-mobile .brand-text-main {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #c7d2fe 0%, #6366f1 30%, #a78bfa 60%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 6px rgba(99,102,241,0.3));
+    }
+
+    .brand-mobile .brand-logo {
+      flex-shrink: 0;
+      animation: gentleHoverFloat 5s ease-in-out infinite;
+    }
+
+    /* ── Sidebar user section ── */
+    .sidebar-user-enhanced {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.05);
+      border: 1px solid rgba(99, 102, 241, 0.08);
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.4;
+    }
+
+    .user-info strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    .user-info .muted {
+      font-size: 12px;
+      color: #94a3b8;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(167, 139, 250, 0.2));
+      color: #a78bfa;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      margin-top: 4px;
+    }
+
+    .user-logout {
+      font-size: 11px;
+      color: #94a3b8;
+      text-decoration: none;
+      margin-top: 4px;
+      display: inline-block;
+      transition: color 0.2s;
+    }
+
+    .user-logout:hover {
+      color: #f87171;
+    }
+
+    /* ── Nav stagger animation ── */
+    @keyframes navSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .nav .nav-item {
+      animation: navSlideIn 0.4s ease forwards;
+      opacity: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav .nav-item:nth-child(1)  { animation-delay: 0.05s; }
+    .nav .nav-item:nth-child(2)  { animation-delay: 0.10s; }
+    .nav .nav-item:nth-child(3)  { animation-delay: 0.15s; }
+    .nav .nav-item:nth-child(4)  { animation-delay: 0.20s; }
+    .nav .nav-item:nth-child(5)  { animation-delay: 0.25s; }
+    .nav .nav-item:nth-child(6)  { animation-delay: 0.30s; }
+    .nav .nav-item:nth-child(7)  { animation-delay: 0.35s; }
+
+    /* Sparkle on hover */
+    .nav .nav-item::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.06), transparent);
+      left: -100%;
+      pointer-events: none;
+      transition: none;
+    }
+
+    .nav .nav-item:hover::after {
+      animation: lightSweep .6s ease-out;
+    }
+
+    /* Active indicator — gradient left border with glow */
+    .nav .nav-item.active {
+      position: relative;
+    }
+
+    .nav .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 15%;
+      bottom: 15%;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, #6366f1, #f59e0b);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(245, 158, 11, 0.2);
+    }
+
+    /* ── Admin section divider ── */
+    .admin-divider {
+      margin-top: 16px;
+      padding-top: 16px;
+      border: none;
+      position: relative;
+    }
+
+    .admin-divider::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 12px;
+      right: 12px;
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(99, 102, 241, 0.35) 20%,
+        rgba(245, 158, 11, 0.35) 50%,
+        rgba(99, 102, 241, 0.35) 80%,
+        transparent 100%
+      );
+    }
+
+    .admin-label {
+      padding: 0 12px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: rgba(167, 139, 250, 0.45);
+    }
+
+    /* ── Flash messages ── */
+    @keyframes flashSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .flash {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: flashSlideIn 0.4s ease forwards;
+    }
+
+    .flash-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+    }
+
+    .flash-icon.success { color: #34d399; }
+    .flash-icon.danger  { color: #f87171; }
+    .flash-icon.warning { color: #fbbf24; }
+    .flash-icon.info    { color: #60a5fa; }
+
+    /* ── Delete account modal ── */
+    dialog {
+      background: #1a2240;
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: 16px;
+      color: #e2e8f0;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(99, 102, 241, 0.08);
+      max-width: 480px;
+      width: 90%;
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(6px);
+    }
+
+    dialog .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.08);
+    }
+
+    dialog .modal-head h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin: 0;
+    }
+
+    dialog .modal-body {
+      padding: 20px 24px;
+    }
+
+    dialog .modal-body p {
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    dialog .modal-body ul {
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    dialog .modal-body ul li::marker {
+      color: rgba(99, 102, 241, 0.5);
+    }
+
+    dialog .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid rgba(99, 102, 241, 0.08);
+    }
+
+    .modal-warning-text {
+      color: #f87171 !important;
+      font-weight: 600;
+      margin-bottom: 12px !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Hamburger animation to X ── */
+    .hamburger span {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: block;
+    }
+
+    .hamburger.is-open span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+
+    .hamburger.is-open span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .hamburger.is-open span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    /* ── Page transition ── */
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .page-transition {
+      animation: pageFadeIn 0.4s ease forwards;
+    }
+  </style>
+</head>
+<body>
+
+  {# Mobile header (fixed, visible only on mobile) #}
+  <header class="mobile-header" aria-label="Мобильная шапка">
+    <span class="brand-mobile">
+      <span class="brand-text-main">II&MA</span>
+    </span>
+  </header>
+
+  {# Hamburger button #}
+  <button class="hamburger" id="hamburger-btn" aria-label="Открыть меню" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  {# Overlay (mobile sidebar backdrop) #}
+  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+  <div class="layout">
+    {# ── Intriguing Background Layer: Morphing Orbs + Aurora Ribbons + Kaleidoscope ── #}
+    <div class="cosmic-bg" aria-hidden="true">
+      <div class="morph-orb morph-orb-1"></div>
+      <div class="morph-orb morph-orb-2"></div>
+      <div class="morph-orb morph-orb-3"></div>
+      <div class="aurora-ribbon aurora-ribbon-1"></div>
+      <div class="aurora-ribbon aurora-ribbon-2"></div>
+      <div class="particle" style="left:8%;width:3px;height:3px;background:rgba(99,102,241,0.35);animation-duration:20s;animation-delay:0s"></div>
+      <div class="particle" style="left:22%;width:2px;height:2px;background:rgba(167,139,250,0.3);animation-duration:25s;animation-delay:4s"></div>
+      <div class="particle" style="left:38%;width:4px;height:4px;background:rgba(245,158,11,0.25);animation-duration:18s;animation-delay:8s"></div>
+      <div class="particle" style="left:52%;width:2px;height:2px;background:rgba(99,102,241,0.4);animation-duration:22s;animation-delay:2s"></div>
+      <div class="particle" style="left:67%;width:3px;height:3px;background:rgba(139,92,246,0.3);animation-duration:28s;animation-delay:6s"></div>
+      <div class="particle" style="left:82%;width:2px;height:2px;background:rgba(245,158,11,0.35);animation-duration:19s;animation-delay:10s"></div>
+      <div class="particle" style="left:93%;width:3px;height:3px;background:rgba(99,102,241,0.3);animation-duration:24s;animation-delay:1s"></div>
+      <div class="particle" style="left:14%;width:2px;height:2px;background:rgba(167,139,250,0.35);animation-duration:21s;animation-delay:12s"></div>
+      <div class="particle" style="left:58%;width:3px;height:3px;background:rgba(245,158,11,0.2);animation-duration:30s;animation-delay:7s"></div>
+      <div class="particle" style="left:33%;width:2px;height:2px;background:rgba(99,102,241,0.3);animation-duration:17s;animation-delay:14s"></div>
+      {# ── Kaleidoscope: Stars + Platonic Solids — dense field ── #}
+      <div class="kaleido-star star-5" style="top:2%;left:5%;--star-size:26px;--star-op:0.3;--star-dur:19s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:4%;left:14%;--star-size:10px;--star-op:0.4;--star-dur:9s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-tetra" style="top:1%;left:22%;--star-size:34px;--star-op:0.28;--star-dur:21s;--star-delay:1s"></div>
+      <div class="kaleido-star star-4" style="top:6%;left:33%;--star-size:20px;--star-op:0.3;--star-dur:16s;--star-delay:3s"></div>
+      <div class="kaleido-star star-8" style="top:3%;left:42%;--star-size:16px;--star-op:0.35;--star-dur:13s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:5%;left:52%;--star-size:38px;--star-op:0.26;--star-dur:27s;--star-delay:4s"></div>
+      <div class="kaleido-star star-6" style="top:2%;left:64%;--star-size:30px;--star-op:0.28;--star-dur:23s;--star-delay:2s"></div>
+      <div class="kaleido-star star-diamond" style="top:7%;left:72%;--star-size:12px;--star-op:0.42;--star-dur:10s;--star-delay:5s"></div>
+      <div class="kaleido-star plato-cube" style="top:1%;left:80%;--star-size:36px;--star-op:0.25;--star-dur:25s;--star-delay:1s"></div>
+      <div class="kaleido-star star-5" style="top:8%;left:90%;--star-size:22px;--star-op:0.32;--star-dur:18s;--star-delay:3s"></div>
+      <div class="kaleido-star star-8" style="top:10%;left:3%;--star-size:14px;--star-op:0.38;--star-dur:12s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-icosa" style="top:12%;left:18%;--star-size:40px;--star-op:0.24;--star-dur:23s;--star-delay:2s"></div>
+      <div class="kaleido-star star-4" style="top:14%;left:28%;--star-size:24px;--star-op:0.28;--star-dur:17s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:11%;left:38%;--star-size:8px;--star-op:0.45;--star-dur:7s;--star-delay:4s"></div>
+      <div class="kaleido-star plato-octa" style="top:15%;left:48%;--star-size:32px;--star-op:0.27;--star-dur:19s;--star-delay:1s"></div>
+      <div class="kaleido-star star-5" style="top:9%;left:58%;--star-size:28px;--star-op:0.3;--star-dur:20s;--star-delay:5s"></div>
+      <div class="kaleido-star star-6" style="top:13%;left:68%;--star-size:26px;--star-op:0.26;--star-dur:22s;--star-delay:3s"></div>
+      <div class="kaleido-star plato-tetra" style="top:10%;left:78%;--star-size:30px;--star-op:0.3;--star-dur:20s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:16%;left:88%;--star-size:14px;--star-op:0.38;--star-dur:11s;--star-delay:2s"></div>
+      <div class="kaleido-star star-8" style="top:18%;left:8%;--star-size:18px;--star-op:0.34;--star-dur:14s;--star-delay:7s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:20%;left:20%;--star-size:42px;--star-op:0.22;--star-dur:29s;--star-delay:3s"></div>
+      <div class="kaleido-star star-5" style="top:22%;left:35%;--star-size:24px;--star-op:0.3;--star-dur:19s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-cube" style="top:19%;left:45%;--star-size:34px;--star-op:0.24;--star-dur:24s;--star-delay:6s"></div>
+      <div class="kaleido-star star-4" style="top:24%;left:55%;--star-size:22px;--star-op:0.3;--star-dur:15s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:21%;left:63%;--star-size:12px;--star-op:0.4;--star-dur:8s;--star-delay:4s"></div>
+      <div class="kaleido-star plato-icosa" style="top:23%;left:73%;--star-size:38px;--star-op:0.23;--star-dur:25s;--star-delay:2s"></div>
+      <div class="kaleido-star star-6" style="top:17%;left:85%;--star-size:28px;--star-op:0.28;--star-dur:21s;--star-delay:5s"></div>
+      <div class="kaleido-star star-8" style="top:25%;left:95%;--star-size:16px;--star-op:0.36;--star-dur:12s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-octa" style="top:28%;left:10%;--star-size:36px;--star-op:0.26;--star-dur:20s;--star-delay:3s"></div>
+      <div class="kaleido-star star-5" style="top:30%;left:25%;--star-size:20px;--star-op:0.32;--star-dur:17s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:26%;left:40%;--star-size:10px;--star-op:0.44;--star-dur:9s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-tetra" style="top:32%;left:52%;--star-size:32px;--star-op:0.28;--star-dur:22s;--star-delay:2s"></div>
+      <div class="kaleido-star star-4" style="top:27%;left:62%;--star-size:26px;--star-op:0.27;--star-dur:16s;--star-delay:4s"></div>
+      <div class="kaleido-star star-8" style="top:33%;left:72%;--star-size:14px;--star-op:0.36;--star-dur:13s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:29%;left:82%;--star-size:36px;--star-op:0.24;--star-dur:26s;--star-delay:5s"></div>
+      <div class="kaleido-star star-6" style="top:35%;left:92%;--star-size:24px;--star-op:0.28;--star-dur:20s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:38%;left:4%;--star-size:12px;--star-op:0.4;--star-dur:10s;--star-delay:3s"></div>
+      <div class="kaleido-star plato-cube" style="top:36%;left:15%;--star-size:40px;--star-op:0.22;--star-dur:28s;--star-delay:7s"></div>
+      <div class="kaleido-star star-5" style="top:40%;left:30%;--star-size:22px;--star-op:0.3;--star-dur:18s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-icosa" style="top:37%;left:42%;--star-size:44px;--star-op:0.22;--star-dur:26s;--star-delay:4s"></div>
+      <div class="kaleido-star star-8" style="top:42%;left:55%;--star-size:18px;--star-op:0.34;--star-dur:14s;--star-delay:2s"></div>
+      <div class="kaleido-star star-diamond" style="top:39%;left:65%;--star-size:8px;--star-op:0.48;--star-dur:7s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-octa" style="top:41%;left:75%;--star-size:30px;--star-op:0.26;--star-dur:18s;--star-delay:0s"></div>
+      <div class="kaleido-star star-4" style="top:43%;left:88%;--star-size:20px;--star-op:0.3;--star-dur:15s;--star-delay:3s"></div>
+      <div class="kaleido-star star-6" style="top:46%;left:6%;--star-size:32px;--star-op:0.26;--star-dur:24s;--star-delay:5s"></div>
+      <div class="kaleido-star plato-tetra" style="top:45%;left:18%;--star-size:28px;--star-op:0.3;--star-dur:21s;--star-delay:1s"></div>
+      <div class="kaleido-star star-5" style="top:48%;left:32%;--star-size:26px;--star-op:0.28;--star-dur:19s;--star-delay:4s"></div>
+      <div class="kaleido-star star-diamond" style="top:44%;left:44%;--star-size:14px;--star-op:0.38;--star-dur:11s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:47%;left:58%;--star-size:34px;--star-op:0.24;--star-dur:25s;--star-delay:0s"></div>
+      <div class="kaleido-star star-8" style="top:50%;left:68%;--star-size:16px;--star-op:0.36;--star-dur:12s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-cube" style="top:49%;left:80%;--star-size:36px;--star-op:0.23;--star-dur:24s;--star-delay:3s"></div>
+      <div class="kaleido-star star-4" style="top:52%;left:92%;--star-size:22px;--star-op:0.28;--star-dur:17s;--star-delay:1s"></div>
+      <div class="kaleido-star star-5" style="top:55%;left:8%;--star-size:24px;--star-op:0.3;--star-dur:20s;--star-delay:5s"></div>
+      <div class="kaleido-star plato-icosa" style="top:53%;left:22%;--star-size:40px;--star-op:0.23;--star-dur:22s;--star-delay:2s"></div>
+      <div class="kaleido-star star-diamond" style="top:56%;left:36%;--star-size:10px;--star-op:0.42;--star-dur:8s;--star-delay:0s"></div>
+      <div class="kaleido-star star-6" style="top:54%;left:48%;--star-size:28px;--star-op:0.28;--star-dur:22s;--star-delay:4s"></div>
+      <div class="kaleido-star plato-octa" style="top:57%;left:60%;--star-size:34px;--star-op:0.25;--star-dur:19s;--star-delay:7s"></div>
+      <div class="kaleido-star star-8" style="top:58%;left:72%;--star-size:14px;--star-op:0.38;--star-dur:11s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-tetra" style="top:60%;left:84%;--star-size:30px;--star-op:0.28;--star-dur:20s;--star-delay:3s"></div>
+      <div class="kaleido-star star-5" style="top:62%;left:94%;--star-size:20px;--star-op:0.32;--star-dur:16s;--star-delay:5s"></div>
+      <div class="kaleido-star star-diamond" style="top:65%;left:2%;--star-size:12px;--star-op:0.4;--star-dur:9s;--star-delay:2s"></div>
+      <div class="kaleido-star star-4" style="top:63%;left:14%;--star-size:24px;--star-op:0.28;--star-dur:18s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:66%;left:28%;--star-size:38px;--star-op:0.24;--star-dur:27s;--star-delay:4s"></div>
+      <div class="kaleido-star star-8" style="top:64%;left:40%;--star-size:16px;--star-op:0.36;--star-dur:13s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-cube" style="top:68%;left:52%;--star-size:42px;--star-op:0.22;--star-dur:26s;--star-delay:1s"></div>
+      <div class="kaleido-star star-6" style="top:67%;left:66%;--star-size:26px;--star-op:0.28;--star-dur:21s;--star-delay:3s"></div>
+      <div class="kaleido-star star-diamond" style="top:70%;left:76%;--star-size:8px;--star-op:0.46;--star-dur:7s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-icosa" style="top:69%;left:86%;--star-size:36px;--star-op:0.24;--star-dur:23s;--star-delay:5s"></div>
+      <div class="kaleido-star star-5" style="top:72%;left:96%;--star-size:22px;--star-op:0.3;--star-dur:17s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-octa" style="top:74%;left:6%;--star-size:32px;--star-op:0.26;--star-dur:20s;--star-delay:4s"></div>
+      <div class="kaleido-star star-4" style="top:75%;left:20%;--star-size:18px;--star-op:0.3;--star-dur:14s;--star-delay:1s"></div>
+      <div class="kaleido-star star-diamond" style="top:73%;left:34%;--star-size:14px;--star-op:0.38;--star-dur:10s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-tetra" style="top:76%;left:46%;--star-size:34px;--star-op:0.26;--star-dur:22s;--star-delay:0s"></div>
+      <div class="kaleido-star star-8" style="top:78%;left:58%;--star-size:18px;--star-op:0.34;--star-dur:12s;--star-delay:3s"></div>
+      <div class="kaleido-star star-5" style="top:77%;left:70%;--star-size:26px;--star-op:0.3;--star-dur:18s;--star-delay:5s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:80%;left:82%;--star-size:40px;--star-op:0.22;--star-dur:28s;--star-delay:2s"></div>
+      <div class="kaleido-star star-6" style="top:79%;left:94%;--star-size:24px;--star-op:0.28;--star-dur:20s;--star-delay:7s"></div>
+      <div class="kaleido-star star-diamond" style="top:83%;left:10%;--star-size:10px;--star-op:0.42;--star-dur:8s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-cube" style="top:82%;left:24%;--star-size:38px;--star-op:0.23;--star-dur:25s;--star-delay:4s"></div>
+      <div class="kaleido-star star-4" style="top:85%;left:38%;--star-size:20px;--star-op:0.3;--star-dur:16s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-icosa" style="top:84%;left:50%;--star-size:42px;--star-op:0.22;--star-dur:24s;--star-delay:6s"></div>
+      <div class="kaleido-star star-8" style="top:86%;left:64%;--star-size:14px;--star-op:0.36;--star-dur:11s;--star-delay:3s"></div>
+      <div class="kaleido-star plato-octa" style="top:87%;left:76%;--star-size:28px;--star-op:0.27;--star-dur:19s;--star-delay:2s"></div>
+      <div class="kaleido-star star-5" style="top:88%;left:90%;--star-size:24px;--star-op:0.3;--star-dur:17s;--star-delay:5s"></div>
+      <div class="kaleido-star star-diamond" style="top:91%;left:16%;--star-size:12px;--star-op:0.4;--star-dur:9s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-tetra" style="top:90%;left:30%;--star-size:26px;--star-op:0.3;--star-dur:20s;--star-delay:4s"></div>
+      <div class="kaleido-star star-6" style="top:92%;left:44%;--star-size:30px;--star-op:0.26;--star-dur:22s;--star-delay:1s"></div>
+      <div class="kaleido-star star-4" style="top:93%;left:56%;--star-size:22px;--star-op:0.28;--star-dur:15s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:94%;left:68%;--star-size:36px;--star-op:0.24;--star-dur:26s;--star-delay:3s"></div>
+      <div class="kaleido-star star-8" style="top:95%;left:80%;--star-size:16px;--star-op:0.34;--star-dur:12s;--star-delay:2s"></div>
+      <div class="kaleido-star star-diamond" style="top:97%;left:92%;--star-size:8px;--star-op:0.48;--star-dur:7s;--star-delay:5s"></div>
+    </div>
+
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Основная навигация">
+      {% set route = app.request.attributes.get('_route') ?? '' %}
+      <div class="brand">
+        <div class="brand-main">
+          <span class="brand-text-main">II&MA</span>
+        </div>
+        <span class="brand-subtitle">Luxury Gastronomy Catering</span>
+        <span class="brand-legal">Ivan Ivanushko & Maxim Adamenko</span>
+      </div>
+
+      {% if app.user %}
+        <div class="sidebar-user-enhanced">
+          <div class="avatar-circle">{{ app.user.fullName|default(app.user.userIdentifier)|first|upper }}</div>
+          <div class="user-info">
+            <strong>{{ app.user.fullName|default(app.user.userIdentifier) }}</strong>
+            <span class="muted">{{ app.user.userIdentifier }}</span>
+            <span class="role-badge">{{ app.user.roleLabel|default('Пользователь') }}</span>
+            <a href="{{ path('app_logout') }}" class="user-logout">Выйти</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <nav class="nav">
+        <a class="nav-item {% if route == 'dashboard' %}active{% endif %}" href="{{ path('dashboard') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Панель
+        </a>
+        <a class="nav-item {% if route starts with 'orders_' %}active{% endif %}" href="{{ path('orders_index') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Банкетные заказы
+        </a>
+        <a class="nav-item {% if route starts with 'clients_' %}active{% endif %}" href="{{ path('clients_index') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          Клиенты
+        </a>
+        <a class="nav-item {% if route starts with 'menu_' %}active{% endif %}" href="{{ path('menu_index') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path d="M7 2v20"/><path d="M21 15V2s-5 2-5 8v5"/><circle cx="21" cy="18" r="3"/></svg>
+          Меню/Блюда
+        </a>
+        <a class="nav-item {% if route starts with 'references_' %}active{% endif %}" href="{{ path('references_index') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>
+          Персонал и снабжение
+        </a>
+        <a class="nav-item {% if route starts with 'warehouse_' %}active{% endif %}" href="{{ path('warehouse_index') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Склад и поставки
+        </a>
+        <a class="nav-item {% if route starts with 'reports_' %}active{% endif %}" href="{{ path('reports_orders') }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Отчеты
+        </a>
+
+        {# Admin section - only visible to ROLE_ADMIN #}
+        {% if is_granted('ROLE_ADMIN') %}
+        <div class="admin-divider">
+          <div class="admin-label">Администрирование</div>
+          <a class="nav-item {% if route starts with 'admin_logs' %}active{% endif %}" href="{{ path('admin_logs') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Журнал событий
+          </a>
+          <a class="nav-item {% if route starts with 'admin_users' %}active{% endif %}" href="{{ path('admin_users') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            Старшие менеджеры
+          </a>
+          <a class="nav-item {% if route starts with 'admin_backups' %}active{% endif %}" href="{{ path('admin_backups') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Резервные копии
+          </a>
+        </div>
+        {% endif %}
+
+        {# Account management for non-admin users #}
+        {% if app.user and not is_granted('ROLE_ADMIN') %}
+        <div class="admin-divider">
+          <div class="admin-label">Аккаунт</div>
+          <a class="nav-item" href="#" onclick="openModal('delete-account-modal');return false;" style="color:#f87171">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            Удалить аккаунт
+          </a>
+        </div>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <main class="page-transition">
+      {% for type, messages in app.flashes %}
+        {% for message in messages %}
+          <div class="flash {{ type }}" role="alert">
+            {% if type == 'success' %}
+              <svg class="flash-icon success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {% elseif type == 'danger' %}
+              <svg class="flash-icon danger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            {% elseif type == 'warning' %}
+              <svg class="flash-icon warning" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            {% else %}
+              <svg class="flash-icon info" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            {% endif %}
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endfor %}
+      {% block body %}{% endblock %}
+    </main>
+  </div>
+
+  {# Delete account confirmation modal #}
+  {% if app.user and not is_granted('ROLE_ADMIN') %}
+  <dialog id="delete-account-modal">
+    <div class="modal-head">
+      <h2>Удаление аккаунта</h2>
+      <button class="btn secondary" type="button" onclick="closeModal('delete-account-modal')">Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-warning-text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Внимание! Это действие необратимо и восстановлению не подлежит.
+      </p>
+      <p>При удалении аккаунта:</p>
+      <ul style="margin:8px 0 0 20px;font-size:13px;line-height:1.8">
+        <li>Ваш аккаунт будет навсегда помечен как удалённый</li>
+        <li>Вы потеряете возможность войти в систему под текущим логином</li>
+        <li>Регистрация под тем же адресом электронной почты станет <strong>невозможной</strong></li>
+        <li>Все совершённые вами действия и результаты работы <strong>сохранятся</strong> в системе</li>
+        <li>Восстановление удалённого аккаунта <strong>невозможно</strong></li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <button class="btn secondary" type="button" onclick="closeModal('delete-account-modal')">Отмена</button>
+      <form method="post" action="{{ path('app_account_delete') }}" onsubmit="return confirm('Вы действительно хотите удалить свой аккаунт? Это действие необратимо.')">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete_account') }}">
+        <button class="btn danger" type="submit">Удалить аккаунт</button>
+      </form>
+    </div>
+  </dialog>
+  {% endif %}
+
+  <script>
+    /* ── Mobile sidebar toggle ── */
+    (function () {
+      var btn     = document.getElementById('hamburger-btn');
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebar-overlay');
+
+      function open() {
+        sidebar.classList.add('open');
+        overlay.classList.add('open');
+        btn.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+        btn.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+
+      btn.addEventListener('click', function () {
+        sidebar.classList.contains('open') ? close() : open();
+      });
+
+      overlay.addEventListener('click', close);
+
+      sidebar.querySelectorAll('.nav a').forEach(function (a) {
+        a.addEventListener('click', close);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+    })();
+
+    /* ── Modal helpers ── */
+    function openModal(id)  { document.getElementById(id).showModal(); }
+    function closeModal(id) { document.getElementById(id).close(); }
+
+    /* ── Auto-dismiss flash notifications after 5 seconds ── */
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.flash').forEach(function (flash) {
+        setTimeout(function () {
+          flash.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          flash.style.opacity = '0';
+          flash.style.transform = 'translateY(-10px)';
+          setTimeout(function () {
+            if (flash.parentNode) flash.parentNode.removeChild(flash);
+          }, 500);
+        }, 5000);
+      });
+    });
+
+    /* ── Dish row ── */
+    function addDishRow(targetId) {
+      var source = document.querySelector('#dish-template').content.cloneNode(true);
+      document.querySelector('#' + (targetId || 'dish-lines')).appendChild(source);
+    }
+
+    /* ── Product row ── */
+    function addProductRow() {
+      var source = document.querySelector('#product-template').content.cloneNode(true);
+      document.querySelector('#product-lines').appendChild(source);
+    }
+
+    /* ── Remove line item ── */
+    function removeLine(button) {
+      var container = button.closest('.line-items');
+      if (container && container.children.length > 1) button.closest('.line-item').remove();
+    }
+
+    /* ── Status change confirm ── */
+    function confirmStatusChange(select) {
+      if (select.value === select.dataset.current) return;
+      var statusDone = document.documentElement.dataset.statusDone;
+      var finalText = select.value === statusDone
+        ? 'Перевести заказ в статус "' + statusDone + '"? После этого отмена заказа будет недоступна.'
+        : 'Изменить статус заказа на "' + select.value + '"?';
+      if (confirm(finalText)) {
+        select.form.submit();
+      } else {
+        select.value = select.dataset.current;
+      }
+    }
+
+    /* ── Supply status confirm ── */
+    function confirmSupplyStatusChange(select) {
+      if (select.value === select.dataset.current) return;
+      if (select.value === 'Получено' && !confirm('Отметить заявку как полученную и пополнить склад по ее составу?')) {
+        select.value = select.dataset.current;
+        return;
+      }
+      select.form.submit();
+    }
+
+    /* ── Future-date validation ── */
+    document.addEventListener('submit', function (event) {
+      var invalid = null;
+      event.target.querySelectorAll('[data-future-date]').forEach(function (input) {
+        input.setCustomValidity('');
+        if (input.value && input.min && input.value < input.min) {
+          input.setCustomValidity('Дата активного заказа не может быть в прошлом.');
+          invalid = invalid || input;
+        }
+      });
+      if (invalid) {
+        event.preventDefault();
+        invalid.reportValidity();
+      }
+    });
+    /* ── Universal client-side table sort ── */
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.sortable-table').forEach(function (table) {
+        var tbody = table.querySelector('tbody');
+        if (!tbody) return;
+
+        table.querySelectorAll('th.sort-th').forEach(function (th) {
+          th.addEventListener('click', function () {
+            var col = parseInt(th.dataset.col, 10);
+            var isAsc = th.classList.contains('asc');
+
+            table.querySelectorAll('th.sort-th').forEach(function (h) {
+              h.classList.remove('asc', 'desc');
+            });
+
+            th.classList.add(isAsc ? 'desc' : 'asc');
+            var dir = isAsc ? -1 : 1;
+
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.sort(function (a, b) {
+              var tdA = a.querySelectorAll('td')[col];
+              var tdB = b.querySelectorAll('td')[col];
+              if (!tdA || !tdB) return 0;
+
+              var va = (tdA.dataset.val !== undefined ? tdA.dataset.val : tdA.textContent).trim();
+              var vb = (tdB.dataset.val !== undefined ? tdB.dataset.val : tdB.textContent).trim();
+
+              var na = parseFloat(va.replace(/[^\d.,-]/g, '').replace(',', '.'));
+              var nb = parseFloat(vb.replace(/[^\d.,-]/g, '').replace(',', '.'));
+              if (!isNaN(na) && !isNaN(nb)) return (na - nb) * dir;
+
+              return va.localeCompare(vb, 'ru') * dir;
+            });
+
+            rows.forEach(function (r) { tbody.appendChild(r); });
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

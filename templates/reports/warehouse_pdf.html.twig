@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { margin: 15mm; }
+    body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #172033; line-height: 1.4; }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #0f172a; border-bottom: 2px solid #0d9488; padding-bottom: 8px; }
+    h2 { margin: 20px 0 8px; font-size: 13px; color: #0f172a; border-left: 3px solid #0d9488; padding-left: 8px; }
+    .filters-line { font-size: 9px; color: #64748b; margin-bottom: 12px; }
+    .section-gap { margin-top: 18px; }
+    p.intro, p.conclusion { font-size: 10px; text-align: justify; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; font-size: 9px; }
+    th { background: #eef2f7; font-weight: 700; text-transform: uppercase; font-size: 8px; color: #64748b; }
+    .swot-heading { font-weight: 700; font-size: 10px; margin: 6px 0 2px; }
+    .swot-strengths { color: #16a34a; }
+    .swot-weaknesses { color: #dc2626; }
+    .swot-item { font-size: 9px; margin: 2px 0 2px 14px; text-indent: -14px; padding-left: 14px; }
+    .badge-low { color: #dc2626; font-weight: 700; }
+    .badge-ok { color: #16a34a; font-weight: 700; }
+    td.right, th.right { text-align: right; }
+  </style>
+</head>
+<body>
+
+  <h1>Аналитический отчет по складу и поставкам</h1>
+
+  <div class="filters-line">
+    Продукт: {{ filters.q ?: 'Все' }} | Остатки: {% if filters.low == '1' %}только низкие{% else %}все{% endif %} | Статус заявок: {{ filters.status ?: 'Все' }} | Период поставок: {{ filters.date_from ?: '—' }} — {{ filters.date_to ?: '—' }}{% if filters.supplier_id %} | Поставщик: ID {{ filters.supplier_id }}{% endif %}
+  </div>
+
+  {# ─── Введение ─── #}
+  <p class="intro">
+    Настоящий отчет представляет собой результат комплексного анализа состояния складских запасов и поставочной деятельности предприятия. В рамках исследования проведена оценка обеспеченности материальными ресурсами, идентификация дефицитных позиций, а также анализ эффективности взаимодействия с поставщиками. Методология основана на сравнении фактических остатков с минимально допустимыми нормативами и расчете ключевых логистических показателей.
+  </p>
+
+  {# ─── Ключевые показатели ─── #}
+  <div class="section-gap">
+    <h2>Ключевые показатели</h2>
+    <table>
+      <thead>
+        <tr><th>Показатель</th><th class="right">Значение</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Позиций на складе</td>
+          <td class="right">{{ report.products_count }}</td>
+        </tr>
+        <tr>
+          <td>Низкий остаток (дефицит)</td>
+          <td class="right">{{ report.low_count }}</td>
+        </tr>
+        <tr>
+          <td>Общий объем запасов</td>
+          <td class="right">{{ report.total_quantity|number_format(2, ',', ' ') }} ед.</td>
+        </tr>
+        <tr>
+          <td>Заявок в пути (ожидание)</td>
+          <td class="right">{{ report.pending_requests }}</td>
+        </tr>
+        <tr>
+          <td>Доля дефицитных позиций</td>
+          <td class="right">{{ report.products_count > 0 ? (report.low_count / report.products_count * 100)|number_format(1, ',', ' ') : '0,0' }}%</td>
+        </tr>
+        <tr>
+          <td>Заявок получено</td>
+          <td class="right">{{ report.received_requests }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# ─── Остатки продуктов ─── #}
+  {% if report.stock|length > 0 %}
+  <div class="section-gap">
+    <h2>Остатки продуктов</h2>
+    <table>
+      <thead>
+        <tr><th>Продукт</th><th class="right">Остаток</th><th class="right">Минимум</th><th>Пополнение</th><th>Состояние</th></tr>
+      </thead>
+      <tbody>
+      {% for item in report.stock %}
+        <tr>
+          <td>{{ item.product_name }}</td>
+          <td class="right">{{ item.quantity|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ item.min_quantity|number_format(2, ',', ' ') }}</td>
+          <td>{{ item.last_restock_date ?: 'Нет данных' }}</td>
+          <td>{% if item.is_low %}<span class="badge-low">Нужно пополнить</span>{% else %}<span class="badge-ok">Достаточно</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Поставщики ─── #}
+  {% if report.by_supplier|length > 0 %}
+  <div class="section-gap">
+    <h2>Объем поставок по поставщикам</h2>
+    <table>
+      <thead>
+        <tr><th>Поставщик</th><th class="right">Заявок</th><th class="right">Общий объем</th><th class="right">Доля, %</th></tr>
+      </thead>
+      <tbody>
+      {% set supplierTotalProducts = 0 %}
+      {% for row in report.by_supplier %}{% set supplierTotalProducts = supplierTotalProducts + row.total_products %}{% endfor %}
+      {% for row in report.by_supplier %}
+        <tr>
+          <td>{{ row.supplier_name }}</td>
+          <td class="right">{{ row.requests_count }}</td>
+          <td class="right">{{ row.total_products|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ supplierTotalProducts > 0 ? (row.total_products / supplierTotalProducts * 100)|number_format(1, ',', ' ') : '0,0' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Заявки поставщикам ─── #}
+  {% if report.requests|length > 0 %}
+  <div class="section-gap">
+    <h2>Последние заявки поставщикам</h2>
+    <table>
+      <thead>
+        <tr><th>Дата</th><th>Поставщик</th><th>Менеджер</th><th>Состав</th><th>Статус</th></tr>
+      </thead>
+      <tbody>
+      {% for request in report.requests %}
+        <tr>
+          <td>{{ request.request_date }}</td>
+          <td>{{ request.supplier_name }}</td>
+          <td>{{ request.manager_full_name }}</td>
+          <td>{{ request.products ?: 'Состав не указан' }}</td>
+          <td>{{ request.status }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Сильные и слабые стороны ─── #}
+  <div class="section-gap">
+    <h2>Выявленные сильные и слабые стороны</h2>
+
+    <div class="swot-heading swot-strengths">Сильные стороны:</div>
+    {% if report.products_count > 0 and report.low_count / report.products_count < 0.2 %}
+    <div class="swot-item">&#8226; Доля дефицитных позиций составляет {{ (report.low_count / report.products_count * 100)|number_format(1, ',', ' ') }}%, что ниже критического порога в 20% и свидетельствует о достаточном уровне складского обеспечения.</div>
+    {% endif %}
+    {% if report.received_requests > 0 %}
+    <div class="swot-item">&#8226; Наличие {{ report.received_requests }} выполненных заявок подтверждает бесперебойность каналов снабжения.</div>
+    {% endif %}
+    {% if report.by_supplier|length > 1 %}
+    <div class="swot-item">&#8226; Взаимодействие с {{ report.by_supplier|length }} поставщиками обеспечивает диверсификацию источников поставок и снижает риск сбоев.</div>
+    {% endif %}
+    {% if report.total_quantity > 0 %}
+    <div class="swot-item">&#8226; Общий объем запасов ({{ report.total_quantity|number_format(0, ',', ' ') }} ед.) обеспечивает текущую операционную деятельность.</div>
+    {% endif %}
+
+    <div class="swot-heading swot-weaknesses">Слабые стороны:</div>
+    {% if report.products_count > 0 and report.low_count > 0 %}
+    <div class="swot-item">&#8226; Выявлено {{ report.low_count }} дефицитных позиций ({{ (report.low_count / report.products_count * 100)|number_format(1, ',', ' ') }}% от общего ассортимента), требующих оперативного пополнения для предотвращения сбоев в производстве.</div>
+    {% endif %}
+    {% if report.pending_requests > 0 %}
+    <div class="swot-item">&#8226; В состоянии ожидания находятся {{ report.pending_requests }} заявок, что может приводить к временной недоступности критически важных ингредиентов.</div>
+    {% endif %}
+    {% if report.by_supplier|length > 0 %}
+      {% set maxSupTotal = 0 %}{% set maxSupName = '' %}
+      {% for row in report.by_supplier %}{% if row.total_products > maxSupTotal %}{% set maxSupTotal = row.total_products %}{% set maxSupName = row.supplier_name %}{% endif %}{% endfor %}
+      {% set supplierTotalProducts = 0 %}
+      {% for row in report.by_supplier %}{% set supplierTotalProducts = supplierTotalProducts + row.total_products %}{% endfor %}
+      {% if supplierTotalProducts > 0 and maxSupTotal / supplierTotalProducts > 0.7 %}
+    <div class="swot-item">&#8226; Поставщик «{{ maxSupName }}» обеспечивает {{ (maxSupTotal / supplierTotalProducts * 100)|number_format(1, ',', ' ') }}% объема поставок, что создает высокую зависимость от единственного контрагента.</div>
+      {% endif %}
+    {% endif %}
+    {% if report.by_supplier|length == 1 %}
+    <div class="swot-item">&#8226; Вся номенклатура поставляется единственным поставщиком, что является критическим риском для непрерывности снабжения.</div>
+    {% endif %}
+    {% if report.products_count > 0 and report.low_count / report.products_count >= 0.3 %}
+    <div class="swot-item">&#8226; Доля дефицитных позиций превышает 30%, что является критическим показателем и требует немедленного пересмотра стратегии закупок.</div>
+    {% endif %}
+  </div>
+
+  {# ─── Заключение ─── #}
+  <div class="section-gap">
+    <h2>Заключение и рекомендации</h2>
+    <p class="conclusion">
+      Проведенный анализ складского учета и поставочной деятельности выявил текущее состояние обеспеченности предприятия материальными ресурсами. Из {{ report.products_count }} номенклатурных позиций {{ report.low_count }} находятся ниже минимально допустимого уровня, что составляет {{ report.products_count > 0 ? (report.low_count / report.products_count * 100)|number_format(1, ',', ' ') : '0,0' }}% ассортимента. Рекомендуется установить автоматическую систему уведомлений о достижении критических остатков, пересмотреть минимальные нормативы с учетом сезонности потребления и расширить базу поставщиков для снижения концентрации закупок. При наличии {{ report.pending_requests }} заявок в ожидании целесообразно провести анализ сроков исполнения и при необходимости активизировать работу с альтернативными источниками поставок.
+    </p>
+  </div>
+
+</body>
+</html>

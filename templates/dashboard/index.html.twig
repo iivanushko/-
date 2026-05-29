@@ -1,0 +1,252 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Панель управления{% endblock %}
+
+{% block body %}
+{# ── Stagger animation + stat-card watermark styles ── #}
+<style>
+  .stagger-1 { animation: silkReveal .6s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: .08s; }
+  .stagger-2 { animation: silkReveal .6s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: .16s; }
+  .stagger-3 { animation: silkReveal .6s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: .24s; }
+  .stagger-4 { animation: silkReveal .6s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: .32s; }
+
+  /* ── Stat-card gradient top borders ── */
+  .stat-card-orders   { border-top: 3px solid transparent; background-clip: padding-box; position: relative; }
+  .stat-card-orders::before { content:''; position:absolute; inset:0; top:0; height:3px; border-radius:12px 12px 0 0; background:linear-gradient(90deg,#6366f1,#a5b4fc); pointer-events:none; }
+
+  .stat-card-active   { border-top: 3px solid transparent; background-clip: padding-box; position: relative; }
+  .stat-card-active::before { content:''; position:absolute; inset:0; top:0; height:3px; border-radius:12px 12px 0 0; background:linear-gradient(90deg,#818cf8,#c7d2fe); pointer-events:none; }
+
+  .stat-card-revenue  { border-top: 3px solid transparent; background-clip: padding-box; position: relative; }
+  .stat-card-revenue::before { content:''; position:absolute; inset:0; top:0; height:3px; border-radius:12px 12px 0 0; background:linear-gradient(90deg,#f59e0b,#fbbf24); pointer-events:none; }
+
+  .stat-card-stock    { border-top: 3px solid transparent; background-clip: padding-box; position: relative; }
+  .stat-card-stock::before { content:''; position:absolute; inset:0; top:0; height:3px; border-radius:12px 12px 0 0; background:linear-gradient(90deg,#ef4444,#f59e0b); pointer-events:none; }
+
+  /* ── Stat-card watermark icon ── */
+  .stat-watermark { position:absolute; right:12px; bottom:8px; opacity:.06; pointer-events:none; }
+
+  /* ── Revenue chart card gradient left border ── */
+  .chart-card { position:relative; }
+  .chart-card::after { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:12px 0 0 12px; background:linear-gradient(180deg,#6366f1,#f59e0b); pointer-events:none; }
+
+  /* ── Status dot before pill ── */
+  .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .status-dot-pending  { background:#f59e0b; box-shadow:0 0 6px rgba(245,158,11,.5); }
+  .status-dot-confirmed { background:#6366f1; box-shadow:0 0 6px rgba(99,102,241,.5); }
+  .status-dot-done     { background:#10b981; box-shadow:0 0 6px rgba(16,185,129,.5); }
+  .status-dot-cancel   { background:#ef4444; box-shadow:0 0 6px rgba(239,68,68,.5); }
+  .status-dot-default  { background:#818cf8; box-shadow:0 0 6px rgba(129,140,248,.4); }
+
+  /* ── Section heading icon ── */
+  .heading-icon { display:inline-flex; align-items:center; margin-right:8px; color:#818cf8; vertical-align:middle; }
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>Добро пожаловать, {{ app.user.fullName|default(app.user.userIdentifier) }}</h1>
+      <div class="page-subtitle">Оперативное состояние заказов и склада</div>
+    </div>
+    <a class="btn" href="{{ path('orders_index') }}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Открыть заказы
+    </a>
+  </div>
+
+  {# ──────────────── Stats cards ──────────────── #}
+  <section class="grid stats">
+    <div class="card stat stat-card-orders stagger-1" style="position:relative;overflow:hidden">
+      <svg class="stat-watermark" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <div class="stat-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Всего заказов
+      </div>
+      <div class="value">{{ summary.orders_total }}</div>
+    </div>
+
+    <div class="card stat stat-card-active stagger-2" style="position:relative;overflow:hidden">
+      <svg class="stat-watermark" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <div class="stat-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Активные заказы
+      </div>
+      <div class="value">{{ summary.active_orders }}</div>
+    </div>
+
+    <div class="card stat stat-card-revenue stagger-3" style="position:relative;overflow:hidden">
+      <svg class="stat-watermark" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <div class="stat-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Выручка (выполненные)
+      </div>
+      <div class="value">{{ summary.revenue|number_format(0, ',', ' ') }} <small style="font-size:.5em;font-weight:600">руб.</small></div>
+      {% if summary.revenue_forecast > 0 %}
+        <div class="value-sub">+ {{ summary.revenue_forecast|number_format(0, ',', ' ') }} руб. прогноз</div>
+      {% endif %}
+    </div>
+
+    <div class="card stat stat-card-stock stagger-4" style="position:relative;overflow:hidden">
+      <svg class="stat-watermark" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div class="stat-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Низкие остатки
+      </div>
+      <div class="value" style="{{ summary.low_stock > 0 ? 'color:var(--danger)' : '' }}">{{ summary.low_stock }}</div>
+    </div>
+  </section>
+
+  {# ──────────────── Revenue chart ──────────────── #}
+  <section class="card section-gap chart-card">
+    <h2>
+      <span class="heading-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+      Выручка по месяцам <small class="muted" style="font-size:.75em;font-weight:500">(последние 6 месяцев)</small>
+    </h2>
+    {% if chart_data|length > 0 %}
+      <div style="position:relative;height:240px;margin-top:14px;">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    {% else %}
+      <div class="muted" style="margin-top:12px;">Нет данных о выручке за последние месяцы.</div>
+    {% endif %}
+  </section>
+
+  {# ──────────────── Upcoming events (full width) ──────────────── #}
+  <section class="card section-gap">
+    <h2 style="margin-bottom:14px">
+      <span class="heading-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+      Ближайшие мероприятия
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Клиент</th>
+            <th>Тип</th>
+            <th>Статус</th>
+            <th>Стоимость</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for order in upcoming %}
+          <tr>
+            <td>{{ order.event_date }}</td>
+            <td>{{ order.client_full_name }}</td>
+            <td>{{ order.event_type }}</td>
+            <td>
+              {% set dot_class = order.status == 'Новый' ? 'status-dot-pending'
+                : (order.status == 'Подтверждён' or order.status == 'Подтвержден' ? 'status-dot-confirmed'
+                : (order.status == 'Выполнен' ? 'status-dot-done'
+                : (order.status == 'Отменён' or order.status == 'Отменен' ? 'status-dot-cancel'
+                : 'status-dot-default'))) %}
+              <span class="status-dot {{ dot_class }}"></span><span class="pill warn">{{ order.status }}</span>
+            </td>
+            <td style="white-space:nowrap">{{ order.total_cost|number_format(0, ',', ' ') }} руб.</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="muted">Активных мероприятий пока нет</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if chart_data|length > 0 %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      var raw = {{ chart_data|json_encode|raw }};
+
+      var labels   = raw.map(function(d) { return d.month; });
+      var revenues = raw.map(function(d) { return d.revenue; });
+      var forecasts = raw.map(function(d) { return d.forecast; });
+
+      function fmtRub(v) {
+        if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.', ',') + ' млн';
+        if (v >= 1000)    return Math.round(v / 1000) + ' тыс.';
+        return Math.round(v) + ' ₽';
+      }
+
+      var ctx = document.getElementById('revenueChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Выполнено',
+              data: revenues,
+              backgroundColor: 'rgba(99,102,241,0.8)',
+              borderColor:     'rgba(99,102,241,1)',
+              borderWidth: 1,
+              borderRadius: 5,
+              stack: 'revenue'
+            },
+            {
+              label: 'Прогноз',
+              data: forecasts,
+              backgroundColor: 'rgba(245,158,11,0.6)',
+              borderColor:     'rgba(245,158,11,0.9)',
+              borderWidth: 1,
+              borderRadius: 5,
+              stack: 'revenue'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                color: '#e2e8f0',
+                font: { size: 12, family: 'Inter' },
+                padding: 16,
+                usePointStyle: true,
+                pointStyle: 'rectRounded'
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(10,14,26,0.95)',
+              borderColor: '#6366f1',
+              borderWidth: 1,
+              titleFont: { size: 12 },
+              bodyFont: { size: 12 },
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: function(ctx) {
+                  return ' ' + ctx.dataset.label + ': ' + fmtRub(ctx.parsed.y);
+                },
+                footer: function(items) {
+                  var total = items.reduce(function(s, i) { return s + i.parsed.y; }, 0);
+                  return total > 0 ? 'Итого: ' + fmtRub(total) : '';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { size: 11, family: 'Inter' }, color: '#94a3b8' }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                font: { size: 11, family: 'Inter' },
+                color: '#94a3b8',
+                callback: function(v) { return fmtRub(v); }
+              },
+              grid: { color: 'rgba(148,163,184,0.06)' }
+            }
+          }
+        }
+      });
+    })();
+  </script>
+  {% endif %}
+{% endblock %}

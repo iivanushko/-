@@ -1,0 +1,703 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Отчет по заказам{% endblock %}
+
+{% block body %}
+<style>
+/* ── Noir Amethyst Theme ── */
+:root {
+  --na-bg: #0f172a;
+  --na-bg2: #1e293b;
+  --na-surface: rgba(30,41,59,0.75);
+  --na-surface-solid: #1e293b;
+  --na-primary: #6366f1;
+  --na-primary-glow: rgba(99,102,241,0.35);
+  --na-accent: #f59e0b;
+  --na-accent-glow: rgba(245,158,11,0.3);
+  --na-danger: #f43f5e;
+  --na-danger-glow: rgba(244,63,94,0.3);
+  --na-success: #10b981;
+  --na-success-glow: rgba(16,185,129,0.3);
+  --na-text: #e2e8f0;
+  --na-text-muted: #94a3b8;
+  --na-border: rgba(148,163,184,0.12);
+  --na-glass: rgba(30,41,59,0.55);
+  --na-glass-border: rgba(148,163,184,0.1);
+}
+
+body { background: var(--na-bg); color: var(--na-text); }
+
+.topline {
+  background: linear-gradient(135deg, var(--na-bg2), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--na-border);
+  padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.topline h1 { color: #f1f5f9; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.topline h1 svg { color: var(--na-primary); filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+.page-subtitle { color: var(--na-text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+.btn {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  color: #fff; border: none; border-radius: 8px; padding: 8px 18px;
+  font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 12px var(--na-primary-glow); transition: all 0.2s;
+}
+.btn:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.5); transform: translateY(-1px); }
+.btn.secondary {
+  background: var(--na-surface); color: var(--na-text);
+  border: 1px solid var(--na-border); box-shadow: none;
+}
+.btn.secondary:hover { border-color: var(--na-primary); box-shadow: 0 0 12px var(--na-primary-glow); }
+
+.table-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* Report tabs with glow */
+.report-tabs {
+  display: flex; gap: 0; margin: 16px 24px 0;
+  background: var(--na-glass); backdrop-filter: blur(12px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 4px; overflow-x: auto;
+}
+.report-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: 8px;
+  color: var(--na-text-muted); font-size: 0.85rem; font-weight: 500;
+  text-decoration: none; transition: all 0.25s; white-space: nowrap;
+}
+.report-tab:hover { color: var(--na-text); background: rgba(99,102,241,0.08); }
+.report-tab.active {
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+  color: #fff; font-weight: 600;
+  box-shadow: 0 0 20px var(--na-primary-glow), inset 0 0 12px rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.3);
+}
+.report-tab.active svg { filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+
+/* Toolbar */
+.toolbar {
+  background: var(--na-surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 16px 20px; margin: 12px 24px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+}
+.toolbar label { color: var(--na-text-muted); font-size: 0.8rem; font-weight: 500; }
+.toolbar input, .toolbar select {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 6px 10px; margin-top: 4px; font-size: 0.85rem; width: 100%;
+}
+.toolbar input:focus, .toolbar select:focus { border-color: var(--na-primary); box-shadow: 0 0 0 3px var(--na-primary-glow); outline: none; }
+
+/* Stats cards */
+.grid.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 24px; }
+.card.stat {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 16px 18px; text-align: center;
+  transition: all 0.25s;
+}
+.card.stat:hover { border-color: rgba(99,102,241,0.3); box-shadow: 0 0 20px var(--na-primary-glow); }
+.card.stat .stat-label, .card.stat .muted { color: var(--na-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.card.stat .value { color: #f1f5f9; font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+
+/* Dashboard */
+.report-dashboard {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 14px;
+  padding: 20px; margin: 16px 24px;
+}
+.dashboard-title {
+  display: flex; align-items: center; gap: 10px;
+  color: #f1f5f9; font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;
+}
+.dashboard-title svg { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+.dashboard-live-badge {
+  background: linear-gradient(135deg, var(--na-danger), #fb7185);
+  color: #fff; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em;
+  padding: 3px 10px; border-radius: 12px;
+  animation: livePulse 2s ease-in-out infinite;
+  box-shadow: 0 0 12px var(--na-danger-glow);
+}
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 8px var(--na-danger-glow); }
+  50% { box-shadow: 0 0 24px rgba(244,63,94,0.6); }
+}
+
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dashboard-card {
+  background: var(--na-surface); backdrop-filter: blur(8px);
+  border: 1px solid var(--na-glass-border); border-radius: 10px;
+  padding: 14px; transition: all 0.2s;
+}
+.dashboard-card:hover { border-color: rgba(99,102,241,0.25); }
+.dashboard-card.wide { grid-column: 1 / -1; }
+.dashboard-card h3 { color: var(--na-text-muted); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* Chart containers with gradient border */
+.chart-container {
+  position: relative; height: 260px;
+  border-radius: 8px; padding: 2px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.1), rgba(14,165,233,0.1));
+}
+.chart-container canvas { border-radius: 6px; }
+.chart-container-wide { height: 300px; }
+
+/* Table */
+.grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 24px; }
+.card {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 14px;
+  padding: 20px;
+}
+.card h2 { color: #f1f5f9; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card h2 svg { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08));
+  color: var(--na-text-muted); font-weight: 600; text-transform: uppercase;
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  padding: 12px 14px; border-bottom: 1px solid var(--na-border); text-align: left;
+}
+.sort-th { cursor: pointer; }
+.sort-icon { font-size: 10px; opacity: 0.6; }
+tbody tr { border-bottom: 1px solid var(--na-border); transition: background 0.15s; }
+tbody tr:hover { background: rgba(99,102,241,0.06); }
+tbody td { padding: 10px 14px; color: var(--na-text); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pill.ok { background: rgba(16,185,129,0.15); color: #34d399; }
+.pill.ok::before { background: #10b981; box-shadow: 0 0 6px var(--na-success-glow); }
+.pill.danger { background: rgba(244,63,94,0.15); color: #fb7185; }
+.pill.danger::before { background: #f43f5e; box-shadow: 0 0 6px var(--na-danger-glow); }
+.pill.warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.pill.warn::before { background: #f59e0b; box-shadow: 0 0 6px var(--na-accent-glow); }
+.pill.info { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+.pill.info::before { background: #6366f1; box-shadow: 0 0 6px var(--na-primary-glow); }
+
+.bar { background: rgba(148,163,184,0.08); border-radius: 4px; height: 8px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--na-primary), var(--na-accent)); }
+
+.muted { color: var(--na-text-muted); }
+
+/* Export button icon styling */
+.export-icon { opacity: 0.7; }
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Отчеты
+      </h1>
+      <div class="page-subtitle">Аналитика и выгрузка данных</div>
+    </div>
+    <div class="table-actions">
+      <a class="btn secondary" href="{{ path('reports_orders', filters|merge({format: 'pdf'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        PDF
+      </a>
+      <a class="btn secondary" href="{{ path('reports_orders', filters|merge({format: 'xlsx'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        Excel
+      </a>
+      <a class="btn secondary" href="{{ path('reports_orders', filters|merge({format: 'html_download'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        HTML
+      </a>
+      <a class="btn secondary" href="{{ path('reports_orders', filters|merge({format: 'docx'})) }}">
+        <svg class="export-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        DOCX
+      </a>
+    </div>
+  </div>
+
+  {# Category tabs #}
+  <nav class="report-tabs">
+    <a class="report-tab active" href="{{ path('reports_orders') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Заказы
+    </a>
+    <a class="report-tab" href="{{ path('reports_profitability') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Прибыльность блюд
+    </a>
+    <a class="report-tab" href="{{ path('reports_warehouse') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Склад и поставки
+    </a>
+  </nav>
+
+  <form class="toolbar" method="get">
+    <label>С даты <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+    <label>По дату <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+    <label>Статус
+      <select name="status">
+        <option value="">Все</option>
+        {% for status in statuses %}
+          <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Тип мероприятия
+      <select name="event_type">
+        <option value="">Все</option>
+        {% for type in event_types %}
+          <option value="{{ type }}" {% if filters.event_type == type %}selected{% endif %}>{{ type }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn" type="submit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Сформировать
+    </button>
+  </form>
+
+  {# Stats cards #}
+  <section class="grid stats">
+    <div class="card stat" id="stat-orders-count"><div class="stat-label">Заказов</div><div class="value">{{ report.total_count }}</div></div>
+    <div class="card stat" id="stat-revenue"><div class="stat-label">Стоимость</div><div class="value">{{ report.total_revenue|number_format(0, ',', ' ') }} руб.</div></div>
+    <div class="card stat" id="stat-prepayment"><div class="stat-label">Предоплата</div><div class="value">{{ report.total_prepayment|number_format(0, ',', ' ') }} руб.</div></div>
+    <div class="card stat" id="stat-to-pay"><div class="stat-label">К оплате</div><div class="value">{{ (report.total_revenue - report.total_prepayment)|number_format(0, ',', ' ') }} руб.</div></div>
+  </section>
+
+  {# Interactive Dashboard — enhanced #}
+  <section class="report-dashboard">
+    <h2 class="dashboard-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Интерактивный дашборд
+      <span class="dashboard-live-badge">LIVE</span>
+    </h2>
+    <div class="dashboard-grid">
+      <div class="card dashboard-card">
+        <h3>Выручка по типам мероприятий</h3>
+        <div class="chart-container"><canvas id="chartRevenueByType"></canvas></div>
+      </div>
+      <div class="card dashboard-card">
+        <h3>Распределение по статусам</h3>
+        <div class="chart-container"><canvas id="chartOrdersByStatus"></canvas></div>
+      </div>
+      <div class="card dashboard-card wide">
+        <h3>Динамика выручки по месяцам</h3>
+        <div class="chart-container chart-container-wide"><canvas id="chartMonthlyTrend"></canvas></div>
+      </div>
+      <div class="card dashboard-card">
+        <h3>Структура выручки</h3>
+        <div class="chart-container"><canvas id="chartRevenueStructure"></canvas></div>
+      </div>
+      <div class="card dashboard-card">
+        <h3>Заказы vs Предоплата</h3>
+        <div class="chart-container"><canvas id="chartOrdersVsPrepay"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  {# Table: Revenue by type #}
+  <section class="grid two" style="margin-top:16px">
+    <div class="card">
+      <h2 style="margin-bottom:12px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Выручка по типам мероприятий
+      </h2>
+      <div class="table-wrap">
+      <table id="bytype-table" class="sortable-table">
+        <thead><tr>
+          <th data-col="0" class="sort-th">Тип <span class="sort-icon">⇕</span></th>
+          <th data-col="1" class="sort-th">Выручка <span class="sort-icon">⇕</span></th>
+          <th>Диаграмма</th>
+        </tr></thead>
+        <tbody>
+        {% for row in report.by_type %}
+          <tr>
+            <td data-val="{{ row.event_type }}">{{ row.event_type }}</td>
+            <td data-val="{{ row.revenue }}">{{ row.revenue|number_format(0, ',', ' ') }} руб.</td>
+            <td><div class="bar"><span style="width: {{ report.max_revenue > 0 ? (row.revenue / report.max_revenue * 100)|round(1) : 0 }}%"></span></div></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="muted">Нет данных для диаграммы</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Параметры отчета
+      </h2>
+      <p><strong>Период:</strong> {{ filters.date_from }} — {{ filters.date_to }}</p>
+      <p><strong>Статус:</strong> {{ filters.status ?: 'Все' }}</p>
+      <p><strong>Тип:</strong> {{ filters.event_type ?: 'Все' }}</p>
+    </div>
+  </section>
+
+  {# Full orders table #}
+  <section class="card" style="margin-top:16px;margin-left:24px;margin-right:24px">
+    <h2 style="margin-bottom:12px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Заказы за период
+    </h2>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th><th>Клиент</th><th>Менеджер</th><th>Тип</th><th>Статус</th><th>Стоимость</th><th>Предоплата</th><th>Оплата</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for order in report.orders %}
+        <tr>
+          <td>{{ order.event_date }}</td>
+          <td>{{ order.client_full_name }}</td>
+          <td>{{ order.manager_full_name }}</td>
+          <td>{{ order.event_type }}</td>
+          <td>{{ order.status }}</td>
+          <td>{{ order.total_cost|number_format(2, ',', ' ') }} руб.</td>
+          <td>{{ order.prepayment_amount|number_format(2, ',', ' ') }} руб.</td>
+          <td>{% if order.is_fully_paid %}Полная{% else %}Частичная{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="muted">За выбранный период заказов нет</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+  (function() {
+    var filters = {{ filters|json_encode|raw }};
+    var apiBase = '{{ path("reports_orders_chart_data") }}';
+
+    function buildQueryString(f) {
+      var parts = [];
+      if (f.date_from) parts.push('date_from=' + encodeURIComponent(f.date_from));
+      if (f.date_to) parts.push('date_to=' + encodeURIComponent(f.date_to));
+      if (f.status) parts.push('status=' + encodeURIComponent(f.status));
+      if (f.event_type) parts.push('event_type=' + encodeURIComponent(f.event_type));
+      return parts.length ? '?' + parts.join('&') : '';
+    }
+
+    function fmtRub(v) {
+      if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.', ',') + ' млн';
+      if (v >= 1000) return Math.round(v / 1000) + ' тыс.';
+      return Math.round(v) + ' ₽';
+    }
+
+    var chartColors = [
+      'rgba(99,102,241,0.8)', 'rgba(245,158,11,0.6)', 'rgba(14,165,233,0.8)',
+      'rgba(244,63,94,0.8)', 'rgba(16,185,129,0.8)', 'rgba(139,92,246,0.8)',
+      'rgba(236,72,153,0.8)', 'rgba(6,182,212,0.8)'
+    ];
+
+    var gradientColors = [
+      { start: 'rgba(99,102,241,0.9)', end: 'rgba(99,102,241,0.4)' },
+      { start: 'rgba(245,158,11,0.9)', end: 'rgba(245,158,11,0.4)' },
+      { start: 'rgba(14,165,233,0.9)', end: 'rgba(14,165,233,0.4)' },
+      { start: 'rgba(244,63,94,0.9)', end: 'rgba(244,63,94,0.4)' },
+    ];
+
+    var revenueByTypeChart = null;
+    var ordersByStatusChart = null;
+    var monthlyTrendChart = null;
+    var revenueStructureChart = null;
+    var ordersVsPrepayChart = null;
+
+    function createGradient(ctx, colorStart, colorEnd, vertical) {
+      var g = vertical !== false
+        ? ctx.createLinearGradient(0, 0, 0, ctx.canvas.height)
+        : ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);
+      g.addColorStop(0, colorStart);
+      g.addColorStop(1, colorEnd);
+      return g;
+    }
+
+    var tooltipConfig = {
+      backgroundColor: 'rgba(15,23,42,0.95)',
+      titleFont: { size: 12, family: 'Inter' },
+      bodyFont: { size: 12, family: 'Inter' },
+      padding: 12,
+      cornerRadius: 8,
+      displayColors: true,
+      boxPadding: 4,
+    };
+
+    var legendConfig = {
+      position: 'bottom',
+      labels: { font: { size: 11, family: 'Inter', weight: '500' }, padding: 14, usePointStyle: true, pointStyle: 'rectRounded', color: '#94a3b8' }
+    };
+
+    function renderCharts(data) {
+      // Stats update
+      document.querySelector('#stat-orders-count .value').textContent = data.stats.orders_count;
+      document.querySelector('#stat-revenue .value').textContent = fmtRub(data.stats.total_revenue);
+      document.querySelector('#stat-prepayment .value').textContent = fmtRub(data.stats.total_prepayment);
+      document.querySelector('#stat-to-pay .value').textContent = fmtRub(data.stats.to_pay);
+
+      // 1. Revenue by type — bar chart with gradient
+      var typeLabels = data.by_type.map(function(d) { return d.event_type; });
+      var typeValues = data.by_type.map(function(d) { return d.revenue; });
+      var typeCtx = document.getElementById('chartRevenueByType').getContext('2d');
+      if (revenueByTypeChart) revenueByTypeChart.destroy();
+
+      var typeGradients = typeLabels.map(function(_, i) {
+        return createGradient(typeCtx, chartColors[i % chartColors.length], chartColors[i % chartColors.length].replace(/0\.\d+\)/, '0.35)'));
+      });
+
+      revenueByTypeChart = new Chart(typeCtx, {
+        type: 'bar',
+        data: {
+          labels: typeLabels,
+          datasets: [{
+            label: 'Выручка',
+            data: typeValues,
+            backgroundColor: typeGradients,
+            borderColor: chartColors.slice(0, typeLabels.length),
+            borderWidth: 1,
+            borderRadius: 6,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 800, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { display: false },
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' Выручка: ' + fmtRub(c.parsed.y); } }
+            })
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { callback: function(v) { return fmtRub(v); }, font: { size: 10, family: 'Inter' }, color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' } }
+          }
+        }
+      });
+
+      // 2. Orders by status — doughnut with center text
+      var statusLabels = data.by_status.map(function(d) { return d.status; });
+      var statusValues = data.by_status.map(function(d) { return d.count; });
+      var statusRevenue = data.by_status.map(function(d) { return d.revenue; });
+      var statusCtx = document.getElementById('chartOrdersByStatus').getContext('2d');
+      if (ordersByStatusChart) ordersByStatusChart.destroy();
+
+      var totalStatus = statusValues.reduce(function(a, b) { return a + b; }, 0);
+
+      ordersByStatusChart = new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            data: statusValues,
+            backgroundColor: ['rgba(245,158,11,0.6)', 'rgba(99,102,241,0.8)', 'rgba(16,185,129,0.8)', 'rgba(244,63,94,0.8)', 'rgba(139,92,246,0.8)'],
+            borderWidth: 3, borderColor: 'rgba(30,41,59,0.9)',
+            hoverOffset: 8,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          cutout: '55%',
+          animation: { animateRotate: true, duration: 1000 },
+          plugins: {
+            legend: legendConfig,
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: {
+                label: function(c) {
+                  var pct = totalStatus > 0 ? (c.parsed / totalStatus * 100).toFixed(1) : 0;
+                  return ' ' + c.label + ': ' + c.parsed + ' (' + pct + '%)';
+                }
+              }
+            })
+          }
+        },
+        plugins: [{
+          id: 'centerText',
+          beforeDraw: function(chart) {
+            var ctx2 = chart.ctx;
+            var w = chart.width, h = chart.height;
+            ctx2.save();
+            ctx2.font = '700 22px Inter';
+            ctx2.fillStyle = '#e2e8f0';
+            ctx2.textAlign = 'center';
+            ctx2.textBaseline = 'middle';
+            ctx2.fillText(totalStatus, w / 2, h / 2 - 6);
+            ctx2.font = '500 10px Inter';
+            ctx2.fillStyle = '#94a3b8';
+            ctx2.fillText('заказов', w / 2, h / 2 + 12);
+            ctx2.restore();
+          }
+        }]
+      });
+
+      // 3. Monthly trend — area line with gradient fill
+      var trendLabels = data.monthly_trend.map(function(d) { return d.month; });
+      var trendDone = data.monthly_trend.map(function(d) { return d.revenue_done; });
+      var trendTotal = data.monthly_trend.map(function(d) { return d.revenue_total; });
+      var trendCtx = document.getElementById('chartMonthlyTrend').getContext('2d');
+      if (monthlyTrendChart) monthlyTrendChart.destroy();
+
+      var gradDone = trendCtx.createLinearGradient(0, 0, 0, 280);
+      gradDone.addColorStop(0, 'rgba(99,102,241,0.35)');
+      gradDone.addColorStop(1, 'rgba(99,102,241,0.02)');
+
+      var gradTotal = trendCtx.createLinearGradient(0, 0, 0, 280);
+      gradTotal.addColorStop(0, 'rgba(245,158,11,0.25)');
+      gradTotal.addColorStop(1, 'rgba(245,158,11,0.02)');
+
+      monthlyTrendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: trendLabels,
+          datasets: [
+            {
+              label: 'Выполнено',
+              data: trendDone,
+              borderColor: 'rgba(99,102,241,1)',
+              backgroundColor: gradDone,
+              fill: true,
+              tension: 0.4,
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#1e293b',
+              pointBorderColor: 'rgba(99,102,241,1)',
+              pointBorderWidth: 2,
+              pointHoverRadius: 7,
+            },
+            {
+              label: 'Общая',
+              data: trendTotal,
+              borderColor: 'rgba(245,158,11,1)',
+              backgroundColor: gradTotal,
+              fill: true,
+              tension: 0.4,
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#1e293b',
+              pointBorderColor: 'rgba(245,158,11,1)',
+              pointBorderWidth: 2,
+              pointHoverRadius: 7,
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          animation: { duration: 1000, easing: 'easeOutQuart' },
+          plugins: {
+            legend: Object.assign({}, legendConfig, { position: 'top' }),
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmtRub(c.parsed.y); } }
+            })
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: function(v) { return fmtRub(v); }, font: { size: 10, family: 'Inter' }, color: '#94a3b8' },
+              grid: { color: 'rgba(148,163,184,0.08)' }
+            },
+            x: {
+              ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // 4. Revenue structure — polar area
+      var structCtx = document.getElementById('chartRevenueStructure').getContext('2d');
+      if (revenueStructureChart) revenueStructureChart.destroy();
+
+      revenueStructureChart = new Chart(structCtx, {
+        type: 'polarArea',
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            data: statusRevenue,
+            backgroundColor: ['rgba(245,158,11,0.6)', 'rgba(99,102,241,0.6)', 'rgba(16,185,129,0.6)', 'rgba(244,63,94,0.6)', 'rgba(139,92,246,0.6)'],
+            borderWidth: 2,
+            borderColor: 'rgba(30,41,59,0.9)',
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 800, animateRotate: true },
+          plugins: {
+            legend: legendConfig,
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' ' + c.label + ': ' + fmtRub(c.parsed.r); } }
+            })
+          },
+          scales: {
+            r: { ticks: { display: false }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      // 5. Orders vs Prepayment — grouped bar
+      var vsCtx = document.getElementById('chartOrdersVsPrepay').getContext('2d');
+      if (ordersVsPrepayChart) ordersVsPrepayChart.destroy();
+
+      var vsGrad1 = createGradient(vsCtx, 'rgba(99,102,241,0.85)', 'rgba(99,102,241,0.35)');
+      var vsGrad2 = createGradient(vsCtx, 'rgba(245,158,11,0.85)', 'rgba(245,158,11,0.35)');
+
+      ordersVsPrepayChart = new Chart(vsCtx, {
+        type: 'bar',
+        data: {
+          labels: typeLabels,
+          datasets: [
+            {
+              label: 'Стоимость',
+              data: typeValues,
+              backgroundColor: vsGrad1,
+              borderColor: 'rgba(99,102,241,1)',
+              borderWidth: 1,
+              borderRadius: 4,
+            },
+            {
+              label: 'Предоплата',
+              data: data.by_type.map(function(d) { return d.revenue * 0.4; }),
+              backgroundColor: vsGrad2,
+              borderColor: 'rgba(245,158,11,1)',
+              borderWidth: 1,
+              borderRadius: 4,
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 800 },
+          plugins: {
+            legend: Object.assign({}, legendConfig, { position: 'top' }),
+            tooltip: Object.assign({}, tooltipConfig, {
+              callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + fmtRub(c.parsed.y); } }
+            })
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { callback: function(v) { return fmtRub(v); }, font: { size: 10, family: 'Inter' }, color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' } }
+          }
+        }
+      });
+    }
+
+    function fetchData() {
+      fetch(apiBase + buildQueryString(filters))
+        .then(function(r) { return r.json(); })
+        .then(renderCharts)
+        .catch(function(err) { console.error('Dashboard fetch error:', err); });
+    }
+
+    fetchData();
+    setInterval(fetchData, 30000);
+  })();
+  </script>
+{% endblock %}

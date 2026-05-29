@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация — II&MA Luxury Gastronomy</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* ── Auth Layout — Register Page ── */
+    .auth-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Form Side (Left 45%) ── */
+    .auth-form-side {
+      flex: 0 0 45%;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 40px 32px;
+      overflow-y: auto;
+    }
+
+    /* Subtle ambient glow from right */
+    .auth-form-side::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 200px;
+      height: 100%;
+      background: linear-gradient(270deg, rgba(99, 102, 241, 0.04) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .auth-form-container {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+      animation: auth-form-slide-in .6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes auth-form-slide-in {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* ── Auth Heading ── */
+    .auth-heading {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      color: var(--ink);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .auth-heading-underline {
+      display: block;
+      width: 60px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), #8b5cf6, var(--brand));
+      margin-top: 12px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-heading-underline::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+      background-size: 200% 100%;
+    }
+
+    .auth-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* ── Auth Flash Messages ── */
+    .auth-flash {
+      padding: 14px 18px;
+      border-radius: var(--r-md);
+      margin-bottom: 20px;
+      border-left: 4px solid;
+      font-size: 13.5px;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeInUp .3s ease;
+    }
+
+    .auth-flash.auth-flash--danger {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: var(--danger-light);
+      color: var(--danger-light);
+    }
+
+    .auth-flash.auth-flash--success {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--ok-light);
+      color: var(--ok-light);
+    }
+
+    /* ── Auth Form Labels & Inputs ── */
+    .auth-form-container label {
+      display: grid;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 18px;
+    }
+
+    .auth-input {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--r-md);
+      padding: 11px 16px;
+      background: rgba(30, 41, 59, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      transition: all var(--t);
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 0 20px rgba(99, 102, 241, 0.08);
+      background: rgba(30, 41, 59, 0.7);
+    }
+
+    .auth-input::placeholder {
+      color: var(--muted);
+      opacity: 0.4;
+    }
+
+    .auth-input-hint {
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.7;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+
+    /* ── Auth Button ── */
+    .auth-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: var(--r-md);
+      padding: 0 24px;
+      background: linear-gradient(135deg, var(--brand) 0%, #7c3aed 50%, #8b5cf6 100%);
+      background-size: 200% 200%;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      transition: all var(--t);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      margin-top: 8px;
+    }
+
+    .auth-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      background-size: 200% 100%;
+      transform: translateX(-100%);
+      transition: transform .6s ease;
+    }
+
+    .auth-btn:hover::before {
+      transform: translateX(100%);
+    }
+
+    .auth-btn:hover {
+      background-position: 100% 0;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(99, 102, 241, 0.45), 0 0 40px rgba(99, 102, 241, 0.1);
+    }
+
+    .auth-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+
+    /* ── Auth Link ── */
+    .auth-link-area {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .auth-link {
+      color: var(--brand-light);
+      font-weight: 600;
+      text-decoration: none;
+      transition: all var(--t);
+      position: relative;
+    }
+
+    .auth-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--brand-light), var(--accent));
+      border-radius: 1px;
+      transition: width var(--t);
+    }
+
+    .auth-link:hover {
+      color: var(--brand-lighter);
+    }
+
+    .auth-link:hover::after {
+      width: 100%;
+    }
+
+    /* ── Visual Side (Right 55%) ── */
+    .auth-visual {
+      flex: 0 0 55%;
+      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 50%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 60px 48px;
+      overflow: hidden;
+    }
+
+    /* Subtle grid overlay */
+    .auth-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Radial glow */
+    .auth-visual::after {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Floating Orbs ── */
+    .auth-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .auth-orb--1 {
+      width: 300px;
+      height: 300px;
+      top: -60px;
+      right: -50px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+      filter: blur(40px);
+      animation: auth-orb-float 9s ease-in-out infinite;
+    }
+
+    .auth-orb--2 {
+      width: 220px;
+      height: 220px;
+      bottom: -30px;
+      left: 8%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+      filter: blur(50px);
+      animation: auth-orb-float 11s ease-in-out infinite reverse;
+    }
+
+    .auth-orb--3 {
+      width: 160px;
+      height: 160px;
+      top: 25%;
+      left: -30px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+      filter: blur(45px);
+      animation: auth-orb-float 10s ease-in-out infinite 3s;
+    }
+
+    .auth-orb--4 {
+      width: 130px;
+      height: 130px;
+      bottom: 15%;
+      right: 10%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+      filter: blur(35px);
+      animation: auth-orb-float 8s ease-in-out infinite 5s;
+    }
+
+    @keyframes auth-orb-float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25%      { transform: translate(15px, -20px) scale(1.05); }
+      50%      { transform: translate(-10px, 15px) scale(0.95); }
+      75%      { transform: translate(20px, 10px) scale(1.02); }
+    }
+
+    /* ── Visual Side Content ── */
+    .auth-visual-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      animation: auth-fade-in .8s ease both;
+    }
+
+    @keyframes auth-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-visual-heading {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 30%, #fbbf24 60%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .auth-features {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .auth-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      text-align: left;
+      padding: 16px 20px;
+      border-radius: var(--r-lg);
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(99, 102, 241, 0.1);
+      transition: all var(--t);
+    }
+
+    .auth-feature:hover {
+      border-color: rgba(99, 102, 241, 0.2);
+      background: rgba(15, 23, 42, 0.5);
+      transform: translateX(4px);
+    }
+
+    .auth-feature-icon {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.1));
+      border: 1px solid rgba(99, 102, 241, 0.15);
+    }
+
+    .auth-feature-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--brand-light);
+    }
+
+    .auth-feature-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .auth-feature-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.1px;
+    }
+
+    .auth-feature-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .auth-visual {
+        flex: 0 0 45%;
+        padding: 40px 32px;
+      }
+
+      .auth-form-side {
+        flex: 0 0 55%;
+      }
+
+      .auth-visual-heading {
+        font-size: 30px;
+      }
+
+      .auth-feature {
+        padding: 12px 16px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .auth-layout {
+        flex-direction: column-reverse;
+      }
+
+      .auth-visual {
+        flex: none;
+        min-height: 320px;
+        padding: 36px 24px;
+      }
+
+      .auth-form-side {
+        flex: 1;
+        padding: 32px 24px;
+      }
+
+      .auth-visual-heading {
+        font-size: 26px;
+      }
+
+      .auth-features {
+        gap: 16px;
+        max-width: 100%;
+      }
+
+      .auth-feature {
+        padding: 12px 14px;
+        gap: 12px;
+      }
+
+      .auth-feature-icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      .auth-feature-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .auth-feature-desc {
+        display: none;
+      }
+
+      .auth-orb--1 { width: 160px; height: 160px; }
+      .auth-orb--2 { width: 120px; height: 120px; }
+      .auth-orb--3 { width: 90px; height: 90px; }
+      .auth-orb--4 { display: none; }
+
+      .auth-form-container {
+        max-width: 100%;
+      }
+
+      .auth-heading {
+        font-size: 26px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .auth-visual {
+        min-height: 260px;
+        padding: 28px 20px;
+      }
+
+      .auth-visual-heading {
+        font-size: 22px;
+      }
+
+      .auth-form-side {
+        padding: 24px 16px;
+      }
+
+      .auth-heading {
+        font-size: 22px;
+      }
+
+      .auth-input {
+        min-height: 42px;
+        padding: 10px 14px;
+      }
+
+      .auth-btn {
+        min-height: 44px;
+        font-size: 14px;
+      }
+
+      .auth-feature-title {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-layout">
+
+    {# ── Left Side: Register Form ── #}
+    <div class="auth-form-side">
+      <div class="auth-form-container">
+
+        <h1 class="auth-heading">Регистрация</h1>
+        <span class="auth-heading-underline"></span>
+        <p class="auth-subtitle">Создайте учётную запись старшего менеджера для работы в системе</p>
+
+        {% for type, messages in app.flashes %}
+          {% for message in messages %}
+            <div class="auth-flash auth-flash--{{ type }}" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endfor %}
+
+        <form method="post" id="register-form">
+          <label>
+            Адрес электронной почты (логин)
+            <input class="auth-input" type="email" name="username" value="{{ last_username }}" maxlength="100" autocomplete="username" required autofocus placeholder="example@mail.ru">
+            <small class="auth-input-hint">Будет использоваться для входа в систему. Должен быть корректным email.</small>
+          </label>
+
+          <label>
+            Полное имя (ФИО)
+            <input class="auth-input" type="text" name="full_name" value="{{ last_fullname }}" maxlength="200" required placeholder="Иванов Иван Иванович" pattern="[а-яА-ЯёЁa-zA-Z\s\-\.]{5,}">
+            <small class="auth-input-hint">Минимум 5 символов, только буквы, пробелы, дефисы и точки</small>
+          </label>
+
+          <label>
+            Пароль
+            <input class="auth-input" type="password" name="password" minlength="6" autocomplete="new-password" required id="reg-password" placeholder="Минимум 6 символов">
+            <small class="auth-input-hint">Минимум 6 символов, должна быть хотя бы одна буква и одна цифра</small>
+          </label>
+
+          <label>
+            Подтверждение пароля
+            <input class="auth-input" type="password" name="confirm_password" minlength="6" autocomplete="new-password" required id="reg-confirm-password" placeholder="Повторите пароль">
+          </label>
+
+          <button class="auth-btn" type="submit">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-link-area">
+          Уже есть аккаунт? <a href="{{ path('app_login') }}" class="auth-link">Войти</a>
+        </p>
+
+      </div>
+    </div>
+
+    {# ── Right Side: Decorative Visual ── #}
+    <div class="auth-visual">
+      <div class="auth-orb auth-orb--1"></div>
+      <div class="auth-orb auth-orb--2"></div>
+      <div class="auth-orb auth-orb--3"></div>
+      <div class="auth-orb auth-orb--4"></div>
+
+      {# ── Kaleidoscope: Stars + Platonic Solids ── #}
+      <div class="kaleido-star star-5" style="top:3%;left:8%;--star-size:24px;--star-op:0.3;--star-dur:19s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:6%;left:22%;--star-size:10px;--star-op:0.42;--star-dur:9s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-tetra" style="top:2%;left:38%;--star-size:32px;--star-op:0.28;--star-dur:21s;--star-delay:1s"></div>
+      <div class="kaleido-star star-4" style="top:8%;left:55%;--star-size:20px;--star-op:0.3;--star-dur:16s;--star-delay:3s"></div>
+      <div class="kaleido-star star-8" style="top:5%;left:70%;--star-size:16px;--star-op:0.36;--star-dur:13s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:10%;left:85%;--star-size:36px;--star-op:0.24;--star-dur:27s;--star-delay:4s"></div>
+      <div class="kaleido-star star-6" style="top:14%;left:4%;--star-size:28px;--star-op:0.28;--star-dur:23s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-cube" style="top:18%;left:18%;--star-size:34px;--star-op:0.24;--star-dur:25s;--star-delay:1s"></div>
+      <div class="kaleido-star star-diamond" style="top:16%;left:32%;--star-size:12px;--star-op:0.4;--star-dur:10s;--star-delay:5s"></div>
+      <div class="kaleido-star plato-icosa" style="top:20%;left:48%;--star-size:38px;--star-op:0.23;--star-dur:25s;--star-delay:2s"></div>
+      <div class="kaleido-star star-5" style="top:22%;left:62%;--star-size:22px;--star-op:0.3;--star-dur:18s;--star-delay:3s"></div>
+      <div class="kaleido-star star-8" style="top:17%;left:78%;--star-size:14px;--star-op:0.38;--star-dur:12s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-octa" style="top:24%;left:90%;--star-size:30px;--star-op:0.26;--star-dur:20s;--star-delay:3s"></div>
+      <div class="kaleido-star star-4" style="top:30%;left:10%;--star-size:22px;--star-op:0.28;--star-dur:17s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-tetra" style="top:34%;left:26%;--star-size:28px;--star-op:0.3;--star-dur:20s;--star-delay:4s"></div>
+      <div class="kaleido-star star-diamond" style="top:32%;left:42%;--star-size:8px;--star-op:0.48;--star-dur:7s;--star-delay:6s"></div>
+      <div class="kaleido-star star-6" style="top:36%;left:58%;--star-size:26px;--star-op:0.26;--star-dur:22s;--star-delay:1s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:38%;left:72%;--star-size:34px;--star-op:0.24;--star-dur:26s;--star-delay:5s"></div>
+      <div class="kaleido-star star-5" style="top:40%;left:88%;--star-size:20px;--star-op:0.32;--star-dur:16s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-cube" style="top:46%;left:6%;--star-size:36px;--star-op:0.22;--star-dur:28s;--star-delay:7s"></div>
+      <div class="kaleido-star star-8" style="top:44%;left:20%;--star-size:18px;--star-op:0.34;--star-dur:14s;--star-delay:3s"></div>
+      <div class="kaleido-star plato-icosa" style="top:48%;left:36%;--star-size:40px;--star-op:0.22;--star-dur:24s;--star-delay:0s"></div>
+      <div class="kaleido-star star-4" style="top:50%;left:52%;--star-size:24px;--star-op:0.28;--star-dur:15s;--star-delay:4s"></div>
+      <div class="kaleido-star star-diamond" style="top:52%;left:66%;--star-size:14px;--star-op:0.38;--star-dur:11s;--star-delay:2s"></div>
+      <div class="kaleido-star plato-octa" style="top:54%;left:82%;--star-size:32px;--star-op:0.26;--star-dur:19s;--star-delay:1s"></div>
+      <div class="kaleido-star star-6" style="top:58%;left:14%;--star-size:30px;--star-op:0.26;--star-dur:24s;--star-delay:5s"></div>
+      <div class="kaleido-star star-5" style="top:60%;left:30%;--star-size:26px;--star-op:0.3;--star-dur:19s;--star-delay:3s"></div>
+      <div class="kaleido-star plato-tetra" style="top:62%;left:46%;--star-size:34px;--star-op:0.26;--star-dur:22s;--star-delay:0s"></div>
+      <div class="kaleido-star star-diamond" style="top:64%;left:60%;--star-size:10px;--star-op:0.44;--star-dur:8s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-dodeca" style="top:66%;left:76%;--star-size:38px;--star-op:0.24;--star-dur:27s;--star-delay:4s"></div>
+      <div class="kaleido-star star-8" style="top:68%;left:92%;--star-size:16px;--star-op:0.36;--star-dur:13s;--star-delay:1s"></div>
+      <div class="kaleido-star star-4" style="top:74%;left:8%;--star-size:20px;--star-op:0.3;--star-dur:14s;--star-delay:5s"></div>
+      <div class="kaleido-star plato-cube" style="top:72%;left:24%;--star-size:38px;--star-op:0.23;--star-dur:24s;--star-delay:2s"></div>
+      <div class="kaleido-star star-6" style="top:76%;left:40%;--star-size:28px;--star-op:0.28;--star-dur:21s;--star-delay:0s"></div>
+      <div class="kaleido-star plato-icosa" style="top:78%;left:56%;--star-size:36px;--star-op:0.23;--star-dur:23s;--star-delay:3s"></div>
+      <div class="kaleido-star star-diamond" style="top:80%;left:70%;--star-size:12px;--star-op:0.4;--star-dur:9s;--star-delay:1s"></div>
+      <div class="kaleido-star star-5" style="top:82%;left:84%;--star-size:24px;--star-op:0.3;--star-dur:17s;--star-delay:4s"></div>
+      <div class="kaleido-star plato-octa" style="top:86%;left:16%;--star-size:28px;--star-op:0.26;--star-dur:18s;--star-delay:2s"></div>
+      <div class="kaleido-star star-8" style="top:88%;left:34%;--star-size:14px;--star-op:0.36;--star-dur:12s;--star-delay:6s"></div>
+      <div class="kaleido-star plato-tetra" style="top:90%;left:50%;--star-size:30px;--star-op:0.28;--star-dur:20s;--star-delay:1s"></div>
+      <div class="kaleido-star star-5" style="top:92%;left:68%;--star-size:22px;--star-op:0.32;--star-dur:18s;--star-delay:5s"></div>
+      <div class="kaleido-star star-diamond" style="top:94%;left:82%;--star-size:10px;--star-op:0.42;--star-dur:8s;--star-delay:3s"></div>
+
+      <div class="auth-visual-content">
+        <div class="auth-visual-heading">Присоединяйтесь</div>
+
+        <div class="auth-features">
+          {# Feature 1: Управление заказами #}
+          <div class="auth-feature">
+            <div class="auth-feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+              </svg>
+            </div>
+            <div class="auth-feature-text">
+              <span class="auth-feature-title">Управление заказами</span>
+              <span class="auth-feature-desc">Полный цикл банкетных заказов от создания до выполнения</span>
+            </div>
+          </div>
+
+          {# Feature 2: Контроль склада #}
+          <div class="auth-feature">
+            <div class="auth-feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </div>
+            <div class="auth-feature-text">
+              <span class="auth-feature-title">Контроль склада</span>
+              <span class="auth-feature-desc">Учёт продуктов, поставок и автоматическое пополнение</span>
+            </div>
+          </div>
+
+          {# Feature 3: Аналитика и отчёты #}
+          <div class="auth-feature">
+            <div class="auth-feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <div class="auth-feature-text">
+              <span class="auth-feature-title">Аналитика и отчёты</span>
+              <span class="auth-feature-desc">Интерактивные дашборды и детальная отчётность</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (function() {
+    var form = document.getElementById('register-form');
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+      var password = document.getElementById('reg-password').value;
+      var confirm  = document.getElementById('reg-confirm-password').value;
+
+      if (password !== confirm) {
+        e.preventDefault();
+        alert('Пароли не совпадают. Пожалуйста, введите одинаковый пароль в оба поля.');
+        return;
+      }
+
+      if (password.length < 6) {
+        e.preventDefault();
+        alert('Пароль должен содержать не менее 6 символов.');
+        return;
+      }
+
+      if (!/[A-Za-z]/.test(password)) {
+        e.preventDefault();
+        alert('Пароль должен содержать хотя бы одну букву латинского алфавита.');
+        return;
+      }
+
+      if (!/[0-9]/.test(password)) {
+        e.preventDefault();
+        alert('Пароль должен содержать хотя бы одну цифру.');
+        return;
+      }
+    });
+  })();
+
+  /* ── Auto-dismiss auth flash notifications after 5 seconds ── */
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.auth-flash').forEach(function (flash) {
+      setTimeout(function () {
+        flash.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        flash.style.opacity = '0';
+        flash.style.transform = 'translateY(-10px)';
+        setTimeout(function () {
+          if (flash.parentNode) flash.parentNode.removeChild(flash);
+        }, 500);
+      }, 5000);
+    });
+  });
+  </script>
+</body>
+</html>

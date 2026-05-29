@@ -1,0 +1,549 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Склад и поставки{% endblock %}
+
+{% block body %}
+<style>
+/* ── Noir Amethyst Theme ── */
+:root {
+  --na-bg: #0f172a;
+  --na-bg2: #1e293b;
+  --na-surface: rgba(30,41,59,0.75);
+  --na-surface-solid: #1e293b;
+  --na-primary: #6366f1;
+  --na-primary-glow: rgba(99,102,241,0.35);
+  --na-accent: #f59e0b;
+  --na-accent-glow: rgba(245,158,11,0.3);
+  --na-danger: #f43f5e;
+  --na-danger-glow: rgba(244,63,94,0.3);
+  --na-success: #10b981;
+  --na-success-glow: rgba(16,185,129,0.3);
+  --na-text: #e2e8f0;
+  --na-text-muted: #94a3b8;
+  --na-border: rgba(148,163,184,0.12);
+  --na-glass: rgba(30,41,59,0.55);
+  --na-glass-border: rgba(148,163,184,0.1);
+}
+
+body { background: var(--na-bg); color: var(--na-text); }
+
+/* Topline */
+.topline {
+  background: linear-gradient(135deg, var(--na-bg2), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--na-border);
+  padding: 20px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.topline h1 {
+  color: #f1f5f9; font-size: 1.5rem; font-weight: 700;
+  display: flex; align-items: center; gap: 10px;
+}
+.topline h1 svg { color: var(--na-primary); filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+.page-subtitle { color: var(--na-text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+/* Buttons */
+.btn {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  color: #fff; border: none; border-radius: 8px; padding: 8px 18px;
+  font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 12px var(--na-primary-glow);
+  transition: all 0.2s;
+}
+.btn:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.5); transform: translateY(-1px); }
+.btn.secondary {
+  background: var(--na-surface); color: var(--na-text);
+  border: 1px solid var(--na-border);
+  box-shadow: none;
+}
+.btn.secondary:hover { border-color: var(--na-primary); box-shadow: 0 0 12px var(--na-primary-glow); }
+.btn.danger {
+  background: linear-gradient(135deg, var(--na-danger), #fb7185);
+  box-shadow: 0 2px 12px var(--na-danger-glow);
+}
+.btn.ghost { background: transparent; color: var(--na-primary); border: 1px solid var(--na-primary); }
+
+/* Toolbar */
+.toolbar {
+  background: var(--na-surface); backdrop-filter: blur(12px);
+  border: 1px solid var(--na-glass-border); border-radius: 12px;
+  padding: 16px 20px; margin: 16px 24px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+}
+.toolbar label { color: var(--na-text-muted); font-size: 0.8rem; font-weight: 500; }
+.toolbar input, .toolbar select {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 6px 10px; margin-top: 4px; font-size: 0.85rem; width: 100%;
+}
+.toolbar input:focus, .toolbar select:focus { border-color: var(--na-primary); box-shadow: 0 0 0 3px var(--na-primary-glow); outline: none; }
+
+/* Toggle switch — Только низкие остатки */
+.toggle-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  align-self: flex-end;
+  min-height: 40px !important;
+  margin-bottom: 0 !important;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--na-text-muted) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+}
+.toggle-label input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  background: var(--na-bg);
+  border: 1.5px solid var(--na-border);
+  border-radius: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--na-text-muted);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.toggle-label input:checked + .toggle-track {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  border-color: transparent;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.15), 0 0 14px var(--na-primary-glow);
+}
+.toggle-label input:checked + .toggle-track .toggle-thumb {
+  left: calc(100% - 20px);
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(99,102,241,0.5);
+}
+.toggle-label input:focus-visible + .toggle-track {
+  outline: 2px solid var(--na-primary);
+  outline-offset: 2px;
+}
+.toggle-text {
+  transition: color 0.3s;
+}
+.toggle-label input:checked ~ .toggle-text {
+  color: var(--na-text) !important;
+}
+@media (max-width: 640px) {
+  .toggle-label {
+    margin-bottom: 0 !important;
+    gap: 8px !important;
+    font-size: 0.78rem !important;
+  }
+  .toggle-track {
+    width: 38px;
+    height: 20px;
+  }
+  .toggle-thumb {
+    width: 14px;
+    height: 14px;
+  }
+  .toggle-label input:checked + .toggle-track .toggle-thumb {
+    left: calc(100% - 16px);
+  }
+}
+
+/* Table */
+.table-wrap { overflow-x: auto; margin: 0 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08));
+  color: var(--na-text-muted); font-weight: 600; text-transform: uppercase;
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  padding: 12px 14px; border-bottom: 1px solid var(--na-border);
+  text-align: left;
+}
+tbody tr { border-bottom: 1px solid var(--na-border); transition: background 0.15s; }
+tbody tr:hover { background: rgba(99,102,241,0.06); }
+tbody td { padding: 10px 14px; color: var(--na-text); }
+
+/* Sort links */
+.sort-link { color: var(--na-text-muted); text-decoration: none; }
+.sort-link.active { color: var(--na-primary); }
+.sort-link:hover { color: var(--na-accent); }
+.sort-icon { font-size: 10px; opacity: 0.6; }
+
+/* Pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pill.ok { background: rgba(16,185,129,0.15); color: #34d399; }
+.pill.ok::before { background: #10b981; box-shadow: 0 0 6px var(--na-success-glow); }
+.pill.danger { background: rgba(244,63,94,0.15); color: #fb7185; }
+.pill.danger::before { background: #f43f5e; box-shadow: 0 0 6px var(--na-danger-glow); }
+.pill.warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.pill.warn::before { background: #f59e0b; box-shadow: 0 0 6px var(--na-accent-glow); }
+.pill.info { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+.pill.info::before { background: #6366f1; box-shadow: 0 0 6px var(--na-primary-glow); }
+
+/* Animated pulse for low stock */
+.pill.danger.pulse-low::before {
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 4px var(--na-danger-glow); transform: scale(1); }
+  50% { box-shadow: 0 0 12px rgba(244,63,94,0.7); transform: scale(1.3); }
+}
+
+/* Inline edit form card */
+.inline-fields {
+  background: var(--na-glass); backdrop-filter: blur(8px);
+  border: 1px solid var(--na-glass-border); border-radius: 10px;
+  padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.inline-fields label { color: var(--na-text-muted); font-size: 0.75rem; font-weight: 500; }
+.inline-fields input[type="number"] {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 5px 8px; width: 90px; font-size: 0.82rem;
+}
+.inline-fields input:focus { border-color: var(--na-primary); box-shadow: 0 0 0 2px var(--na-primary-glow); outline: none; }
+
+/* Card section */
+.card {
+  background: var(--na-glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--na-glass-border); border-radius: 14px;
+  padding: 20px; margin: 0 24px;
+}
+.card h2 {
+  color: #f1f5f9; font-size: 1.1rem; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.card h2 svg { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+/* Muted text */
+.muted { color: var(--na-text-muted); }
+
+/* Pagination */
+.pagination {
+  display: flex; align-items: center; gap: 8px; padding: 14px 24px;
+  color: var(--na-text-muted); font-size: 0.82rem;
+}
+.pagination a {
+  color: var(--na-primary); text-decoration: none; padding: 4px 10px;
+  border-radius: 6px; transition: all 0.2s;
+}
+.pagination a:hover { background: rgba(99,102,241,0.12); }
+.pagination span { padding: 2px 8px; }
+.pagination .pg-info { background: var(--na-surface); border-radius: 6px; padding: 3px 10px; }
+.pagination span:not(.pg-info) {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+
+/* Modal / Dialog */
+dialog {
+  background: var(--na-bg2); color: var(--na-text);
+  border: 1px solid var(--na-glass-border); border-radius: 16px;
+  padding: 0; width: 540px; max-width: 95vw;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+dialog::backdrop { background: rgba(15,23,42,0.8); backdrop-filter: blur(4px); }
+.modal-head {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+  border-radius: 16px 16px 0 0;
+}
+.modal-head h2 { color: #fff; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.modal-head .btn.secondary {
+  background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+}
+.modal-body { padding: 20px; }
+.modal-foot {
+  padding: 14px 20px; display: flex; justify-content: flex-end; gap: 10px;
+  border-top: 1px solid var(--na-border);
+}
+
+/* Form grid */
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.form-grid label { color: var(--na-text-muted); font-size: 0.8rem; font-weight: 500; }
+.form-grid select, .form-grid input[type="date"] {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 7px 10px; width: 100%; margin-top: 4px; font-size: 0.85rem;
+}
+.form-grid select:focus, .form-grid input:focus { border-color: var(--na-primary); box-shadow: 0 0 0 3px var(--na-primary-glow); outline: none; }
+
+/* Step indicators */
+.step-indicators { display: flex; gap: 6px; margin-bottom: 16px; }
+.step-dot {
+  width: 32px; height: 4px; border-radius: 2px;
+  background: var(--na-border); transition: all 0.3s;
+}
+.step-dot.active { background: linear-gradient(90deg, var(--na-primary), var(--na-accent)); box-shadow: 0 0 8px var(--na-primary-glow); }
+
+/* Line items */
+.line-items { display: flex; flex-direction: column; gap: 8px; }
+.line-item {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--na-glass); border: 1px solid var(--na-glass-border);
+  border-radius: 8px; padding: 8px 12px;
+}
+.line-item select {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 6px 10px; flex: 1; font-size: 0.82rem;
+}
+.line-item input[type="number"] {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 6px 8px; width: 80px; font-size: 0.82rem;
+}
+.line-item select:focus, .line-item input:focus { border-color: var(--na-primary); box-shadow: 0 0 0 2px var(--na-primary-glow); outline: none; }
+
+/* Table actions */
+.table-actions { display: flex; gap: 6px; align-items: center; }
+
+/* Truck/delivery icon styling */
+.supply-icon { color: var(--na-primary); filter: drop-shadow(0 0 4px var(--na-primary-glow)); }
+
+/* Inline form select */
+.inline-form select {
+  background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border);
+  border-radius: 6px; padding: 5px 10px; font-size: 0.82rem;
+}
+.inline-form select:focus { border-color: var(--na-primary); box-shadow: 0 0 0 2px var(--na-primary-glow); outline: none; }
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Склад и поставки
+      </h1>
+      <div class="page-subtitle">Контроль остатков продуктов и заявок поставщикам</div>
+    </div>
+    <button class="btn" type="button" onclick="openModal('create-request')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Заявка поставщику
+    </button>
+  </div>
+
+  <form class="toolbar" method="get">
+    <label>Продукт
+      <input name="q" value="{{ filters.q }}" placeholder="Название продукта">
+    </label>
+    <label class="toggle-label">
+      <input type="checkbox" name="low" value="1" {% if filters.low == '1' %}checked{% endif %}>
+      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      <span class="toggle-text">Только низкие остатки</span>
+    </label>
+    <button class="btn" type="submit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Найти
+    </button>
+    <a class="btn secondary" href="{{ path('warehouse_index') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      Сброс
+    </a>
+  </form>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th><a class="sort-link {% if filters.sort == 'product' %}active{% endif %}" href="{{ path('warehouse_index', filters|merge({sort: 'product', direction: filters.sort == 'product' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Продукт</a></th>
+        <th><a class="sort-link {% if filters.sort == 'quantity' %}active{% endif %}" href="{{ path('warehouse_index', filters|merge({sort: 'quantity', direction: filters.sort == 'quantity' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Остаток</a></th>
+        <th><a class="sort-link {% if filters.sort == 'min' %}active{% endif %}" href="{{ path('warehouse_index', filters|merge({sort: 'min', direction: filters.sort == 'min' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Минимум</a></th>
+        <th><a class="sort-link {% if filters.sort == 'restock' %}active{% endif %}" href="{{ path('warehouse_index', filters|merge({sort: 'restock', direction: filters.sort == 'restock' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Последнее пополнение</a></th>
+        <th><a class="sort-link {% if filters.sort == 'state' %}active{% endif %}" href="{{ path('warehouse_index', filters|merge({sort: 'state', direction: filters.sort == 'state' and filters.direction == 'asc' ? 'desc' : 'asc', page: 1})) }}">Состояние</a></th>
+        <th>Редактирование</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for item in result.items %}
+      <tr>
+        <td>{{ item.product_name }}</td>
+        <td>{{ item.quantity|number_format(2, ',', ' ') }}</td>
+        <td>{{ item.min_quantity|number_format(2, ',', ' ') }}</td>
+        <td>{{ item.last_restock_date ?: 'Нет данных' }}</td>
+        <td>
+          {% if item.is_low %}
+            <span class="pill danger pulse-low">Нужно пополнить</span>
+          {% else %}
+            <span class="pill ok">Достаточно</span>
+          {% endif %}
+        </td>
+        <td>
+          <form class="inline-fields" method="post" action="{{ path('warehouse_stock_update', {productId: item.product_id}) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+            <label>Остаток
+              <input name="quantity" type="number" min="0" step="0.01" value="{{ item.quantity }}">
+            </label>
+            <label>Минимум
+              <input name="min_quantity" type="number" min="0" step="0.01" value="{{ item.min_quantity }}">
+            </label>
+            <button class="btn secondary" type="submit">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              OK
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Продукты не найдены</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="{{ path('warehouse_index', filters|merge({page: 1})) }}" title="В начало">&#171; В начало</a>
+      <a href="{{ path('warehouse_index', filters|merge({page: page - 1})) }}">&#8249; Назад</a>
+    {% endif %}
+    <span>Стр. {{ page }} из {{ result.pages }}</span>
+    <span class="pg-info">Всего: {{ result.total }} зап.</span>
+    {% if page < result.pages %}
+      <a href="{{ path('warehouse_index', filters|merge({page: page + 1})) }}">Вперед &#8250;</a>
+      <a href="{{ path('warehouse_index', filters|merge({page: result.pages})) }}" title="В конец">В конец &#187;</a>
+    {% endif %}
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2 style="margin-bottom:14px">
+      <svg class="supply-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      Последние заявки поставщикам
+    </h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Дата поставки</th><th>Поставщик</th><th>Менеджер</th><th>Состав</th><th>Статус</th></tr></thead>
+      <tbody>
+      {% for request in requests %}
+        <tr>
+          <td>{{ request.request_date }}</td>
+          <td>{{ request.supplier_name }}</td>
+          <td>{{ request.manager_full_name }}</td>
+          <td>{{ request.products ?: 'Состав не указан' }}</td>
+          <td>
+            <form class="inline-form" method="post" action="{{ path('warehouse_request_status', {id: request.request_id}) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+              <select name="status" data-current="{{ request.status }}" onchange="confirmSupplyStatusChange(this)" {% if request.status == 'Получено' %}disabled{% endif %}>
+                <option value="В пути" {% if request.status == 'В пути' %}selected{% endif %}>В пути</option>
+                <option value="Получено" {% if request.status == 'Получено' %}selected{% endif %}>Получено</option>
+              </select>
+              {% if request.status == 'Получено' %}<span class="pill ok">Склад пополнен</span>{% endif %}
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Заявки еще не создавались</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <dialog id="create-request">
+    <form method="post" action="{{ path('warehouse_request_create') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('default') }}">
+      <div class="modal-head">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Заявка поставщику
+        </h2>
+        <button class="btn secondary" type="button" onclick="closeModal('create-request')">Закрыть</button>
+      </div>
+      <div class="modal-body">
+        <div class="step-indicators">
+          <div class="step-dot active"></div>
+          <div class="step-dot active"></div>
+          <div class="step-dot"></div>
+        </div>
+        <div class="form-grid">
+          <label>Поставщик
+            <select name="supplier_id" required>
+              {% for supplier in suppliers %}
+                <option value="{{ supplier.supplier_id }}">{{ supplier.supplier_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Менеджер
+            <select name="manager_id" required>
+              {% for manager in managers %}
+                <option value="{{ manager.manager_id }}">{{ manager.manager_full_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Дата поставки <input type="date" name="request_date" value="{{ 'now'|date('Y-m-d') }}" required></label>
+          <label>Статус
+            <select name="status">
+              <option value="В пути">В пути</option>
+              <option value="Получено">Получено</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <div class="table-actions" style="justify-content:space-between;margin-bottom:8px;margin-top:14px">
+            <strong style="color:var(--na-text)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--na-accent)"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+              Продукты
+            </strong>
+            <button class="btn ghost" type="button" onclick="addProductRow()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Добавить продукт
+            </button>
+          </div>
+          <div id="product-lines" class="line-items">
+            <div class="line-item">
+              <select name="product_id[]" required>
+                {% for product in products %}
+                  <option value="{{ product.product_id }}">{{ product.product_name }}</option>
+                {% endfor %}
+              </select>
+              <input name="products_number[]" type="number" min="0.01" step="0.01" value="10" required>
+              <button class="btn secondary" type="button" onclick="removeLine(this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                Удалить
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" type="button" onclick="closeModal('create-request')">Отмена</button>
+        <button class="btn" type="submit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Создать
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="product-template">
+    <div class="line-item">
+      <select name="product_id[]" required>
+        {% for product in products %}
+          <option value="{{ product.product_id }}">{{ product.product_name }}</option>
+        {% endfor %}
+      </select>
+      <input name="products_number[]" type="number" min="0.01" step="0.01" value="10" required>
+      <button class="btn secondary" type="button" onclick="removeLine(this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+        Удалить
+      </button>
+    </div>
+  </template>
+{% endblock %}

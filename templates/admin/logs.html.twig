@@ -1,0 +1,245 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Журнал событий — Администрирование{% endblock %}
+
+{% block body %}
+<style>
+/* ── Noir Amethyst Theme ── */
+:root {
+  --na-bg: #0f172a;
+  --na-bg2: #1e293b;
+  --na-surface: rgba(30,41,59,0.75);
+  --na-primary: #6366f1;
+  --na-primary-glow: rgba(99,102,241,0.35);
+  --na-accent: #f59e0b;
+  --na-accent-glow: rgba(245,158,11,0.3);
+  --na-danger: #f43f5e;
+  --na-danger-glow: rgba(244,63,94,0.3);
+  --na-success: #10b981;
+  --na-success-glow: rgba(16,185,129,0.3);
+  --na-text: #e2e8f0;
+  --na-text-muted: #94a3b8;
+  --na-border: rgba(148,163,184,0.12);
+  --na-glass: rgba(30,41,59,0.55);
+  --na-glass-border: rgba(148,163,184,0.1);
+}
+
+body { background: var(--na-bg); color: var(--na-text); }
+
+.topline {
+  background: linear-gradient(135deg, var(--na-bg2), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--na-border);
+  padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.topline h1 {
+  color: #f1f5f9; font-size: 1.5rem; font-weight: 700;
+  display: flex; align-items: center; gap: 10px;
+}
+.topline h1 svg { color: var(--na-primary); filter: drop-shadow(0 0 6px var(--na-primary-glow)); }
+.page-subtitle { color: var(--na-text-muted); font-size: 0.85rem; margin-top: 2px; }
+
+.table-wrap { overflow-x: auto; margin: 16px 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.08));
+  color: var(--na-text-muted); font-weight: 600; text-transform: uppercase;
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  padding: 12px 14px; border-bottom: 1px solid var(--na-border); text-align: left;
+}
+.sort-th { cursor: pointer; }
+.sort-icon { font-size: 10px; opacity: 0.6; }
+
+/* Timeline-style rows */
+tbody tr {
+  border-bottom: 1px solid var(--na-border); transition: background 0.15s;
+  border-left: 3px solid transparent;
+  position: relative;
+}
+tbody tr:hover { background: rgba(99,102,241,0.06); }
+
+/* Color-coded left border categories */
+tbody tr.cat-crud { border-left-color: #6366f1; }
+tbody tr.cat-status { border-left-color: #f59e0b; }
+tbody tr.cat-user { border-left-color: #10b981; }
+tbody tr.cat-backup { border-left-color: #8b5cf6; }
+
+tbody td { padding: 10px 14px; color: var(--na-text); vertical-align: middle; }
+
+/* Timestamp monospace styling */
+.log-timestamp {
+  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+  font-size: 0.75rem; color: var(--na-text-muted);
+  background: var(--na-bg); padding: 3px 8px; border-radius: 4px;
+  white-space: nowrap; border: 1px solid var(--na-border);
+}
+
+/* Operation type pills — color-coded by category */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+  white-space: nowrap;
+}
+.pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* CRUD operations — indigo */
+.pill.op-crud {
+  background: rgba(99,102,241,0.15); color: #a5b4fc;
+  border: 1px solid rgba(99,102,241,0.2);
+}
+.pill.op-crud::before { background: #6366f1; box-shadow: 0 0 6px var(--na-primary-glow); }
+
+/* Status operations — amber */
+.pill.op-status {
+  background: rgba(245,158,11,0.15); color: #fbbf24;
+  border: 1px solid rgba(245,158,11,0.2);
+}
+.pill.op-status::before { background: #f59e0b; box-shadow: 0 0 6px var(--na-accent-glow); }
+
+/* User operations — emerald */
+.pill.op-user {
+  background: rgba(16,185,129,0.15); color: #34d399;
+  border: 1px solid rgba(16,185,129,0.2);
+}
+.pill.op-user::before { background: #10b981; box-shadow: 0 0 6px var(--na-success-glow); }
+
+/* Backup operations — purple */
+.pill.op-backup {
+  background: rgba(139,92,246,0.15); color: #c4b5fd;
+  border: 1px solid rgba(139,92,246,0.2);
+}
+.pill.op-backup::before { background: #8b5cf6; box-shadow: 0 0 6px rgba(139,92,246,0.4); }
+
+/* Other / default */
+.pill.op-other {
+  background: rgba(148,163,184,0.12); color: #94a3b8;
+  border: 1px solid rgba(148,163,184,0.15);
+}
+.pill.op-other::before { background: #94a3b8; }
+
+/* Table name styling */
+.table-name {
+  font-size: 0.8rem; color: var(--na-text-muted);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+.muted { color: var(--na-text-muted); }
+
+/* Pagination */
+.pagination {
+  display: flex; align-items: center; gap: 8px; padding: 14px 24px;
+  color: var(--na-text-muted); font-size: 0.82rem;
+}
+.pagination a {
+  color: var(--na-primary); text-decoration: none; padding: 4px 10px;
+  border-radius: 6px; transition: all 0.2s;
+}
+.pagination a:hover { background: rgba(99,102,241,0.12); }
+.pagination span { padding: 2px 8px; }
+.pagination .pg-info { background: var(--na-glass); border: 1px solid var(--na-glass-border); border-radius: 6px; padding: 3px 10px; }
+.pagination span:not(.pg-info):nth-child(3) {
+  background: linear-gradient(135deg, var(--na-primary), #818cf8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+</style>
+
+  <div class="topline">
+    <div>
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Журнал событий
+      </h1>
+      <div class="page-subtitle">Хронологическая история всех событий системы</div>
+    </div>
+  </div>
+
+  {% set op_labels = {
+    'CREATE':        'Создание',
+    'UPDATE':        'Обновление',
+    'UPDATE_STATUS': 'Смена статуса',
+    'UPDATE_DISHES': 'Состав заказа',
+    'DELETE':        'Удаление',
+    'CLOSE_RESERVE': 'Закрытие резерва',
+    'CANCEL':        'Отмена заказа',
+    'NOTIFICATION':  'Уведомление',
+    'SEED':          'Демо-данные',
+    'USER_REGISTER': 'Регистрация',
+    'USER_DELETE':   'Удаление аккаунта',
+    'BLOCK_USER':    'Блокировка',
+    'UNBLOCK_USER':  'Разблокировка',
+    'CREATE_BACKUP': 'Создание бэкапа',
+    'RESTORE_BACKUP':'Восстановление',
+    'DELETE_BACKUP': 'Удаление бэкапа'
+  } %}
+
+  {# Category mapping for color-coding #}
+  {% set op_categories = {
+    'CREATE':        'crud',
+    'UPDATE':        'crud',
+    'UPDATE_STATUS': 'status',
+    'UPDATE_DISHES': 'crud',
+    'DELETE':        'crud',
+    'CLOSE_RESERVE': 'status',
+    'CANCEL':        'status',
+    'NOTIFICATION':  'other',
+    'SEED':          'other',
+    'USER_REGISTER': 'user',
+    'USER_DELETE':   'user',
+    'BLOCK_USER':    'user',
+    'UNBLOCK_USER':  'user',
+    'CREATE_BACKUP': 'backup',
+    'RESTORE_BACKUP':'backup',
+    'DELETE_BACKUP': 'backup'
+  } %}
+
+  <div class="table-wrap">
+    <table class="sortable-table">
+      <thead>
+        <tr>
+          <th data-col="0" class="sort-th" style="width:140px">Дата и время <span class="sort-icon">⇕</span></th>
+          <th data-col="1" class="sort-th" style="width:140px">Тип операции <span class="sort-icon">⇕</span></th>
+          <th data-col="2" class="sort-th" style="width:120px">Таблица <span class="sort-icon">⇕</span></th>
+          <th>Описание</th>
+          <th data-col="4" class="sort-th" style="width:180px">Пользователь <span class="sort-icon">⇕</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for log in result.items %}
+        {% set cat = op_categories[log.operation_type] ?? 'other' %}
+        <tr class="cat-{{ cat }}">
+          <td><span class="log-timestamp">{{ log.operation_date|date('d.m.Y H:i:s') }}</span></td>
+          <td><span class="pill op-{{ cat }}">{{ op_labels[log.operation_type] ?? log.operation_type }}</span></td>
+          <td><span class="table-name">{{ log.table_name }}</span></td>
+          <td title="{{ log.description }}" style="word-break:break-word;white-space:normal;font-size:13px">{{ log.description }}</td>
+          <td style="font-size:12px">
+            {% if log.user_full_name %}
+              <strong>{{ log.user_full_name }}</strong><br>
+              <span class="muted">{{ log.username }}</span>
+            {% elseif log.username %}
+              {{ log.username }}
+            {% else %}
+              <span class="muted">Система</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Журнал событий пуст</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="{{ path('admin_logs', {page: 1}) }}" title="В начало">&#171; В начало</a>
+      <a href="{{ path('admin_logs', {page: page - 1}) }}">&#8249; Назад</a>
+    {% endif %}
+    <span>Стр. {{ page }} из {{ result.pages }}</span>
+    <span class="pg-info">Всего: {{ result.total }} зап.</span>
+    {% if page < result.pages %}
+      <a href="{{ path('admin_logs', {page: page + 1}) }}">Вперед &#8250;</a>
+      <a href="{{ path('admin_logs', {page: result.pages}) }}" title="В конец">В конец &#187;</a>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { margin: 15mm; }
+    body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #172033; line-height: 1.4; }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #0f172a; border-bottom: 2px solid #0d9488; padding-bottom: 8px; }
+    h2 { margin: 20px 0 8px; font-size: 13px; color: #0f172a; border-left: 3px solid #0d9488; padding-left: 8px; }
+    .filters-line { font-size: 9px; color: #64748b; margin-bottom: 12px; }
+    .section-gap { margin-top: 18px; }
+    p.intro, p.conclusion { font-size: 10px; text-align: justify; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; font-size: 9px; }
+    th { background: #eef2f7; font-weight: 700; text-transform: uppercase; font-size: 8px; color: #64748b; }
+    .swot-heading { font-weight: 700; font-size: 10px; margin: 6px 0 2px; }
+    .swot-strengths { color: #16a34a; }
+    .swot-weaknesses { color: #dc2626; }
+    .swot-item { font-size: 9px; margin: 2px 0 2px 14px; text-indent: -14px; padding-left: 14px; }
+    td.right, th.right { text-align: right; }
+  </style>
+</head>
+<body>
+
+  <h1>Аналитический отчет по заказам</h1>
+
+  <div class="filters-line">
+    Период: {{ filters.date_from }} — {{ filters.date_to }} | Статус: {{ filters.status ?: 'Все' }} | Тип мероприятия: {{ filters.event_type ?: 'Все' }}
+  </div>
+
+  {# ─── Введение ─── #}
+  <p class="intro">
+    Настоящий аналитический отчет подготовлен с целью комплексной оценки заказной деятельности предприятия за рассматриваемый период. Методология исследования основана на агрегированном анализе выручки, структуры статусов и динамики поступлений с разбивкой по типам мероприятий и временным интервалам. Результаты представлены в табличной форме с расчетом ключевых экономических показателей.
+  </p>
+
+  {# ─── Ключевые показатели ─── #}
+  <div class="section-gap">
+    <h2>Ключевые показатели</h2>
+    <table>
+      <thead>
+        <tr><th>Показатель</th><th class="right">Значение</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Количество заказов</td>
+          <td class="right">{{ report.total_count }}</td>
+        </tr>
+        <tr>
+          <td>Общая выручка</td>
+          <td class="right">{{ report.total_revenue|number_format(2, ',', ' ') }} руб.</td>
+        </tr>
+        <tr>
+          <td>Полученная предоплата</td>
+          <td class="right">{{ report.total_prepayment|number_format(2, ',', ' ') }} руб.</td>
+        </tr>
+        <tr>
+          <td>Дебиторская задолженность</td>
+          <td class="right">{{ (report.total_revenue - report.total_prepayment)|number_format(2, ',', ' ') }} руб.</td>
+        </tr>
+        <tr>
+          <td>Коэффициент предоплаты</td>
+          <td class="right">{{ report.total_revenue > 0 ? (report.total_prepayment / report.total_revenue * 100)|number_format(1, ',', ' ') : '0,0' }}%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# ─── Выручка по типам мероприятий ─── #}
+  {% if report.by_type|length > 0 %}
+  <div class="section-gap">
+    <h2>Выручка по типам мероприятий</h2>
+    <table>
+      <thead>
+        <tr><th>Тип мероприятия</th><th class="right">Заказов</th><th class="right">Выручка, руб.</th><th class="right">Доля, %</th></tr>
+      </thead>
+      <tbody>
+      {% for row in report.by_type %}
+        <tr>
+          <td>{{ row.event_type }}</td>
+          <td class="right">{{ row.orders_count }}</td>
+          <td class="right">{{ row.revenue|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ report.total_revenue > 0 ? (row.revenue / report.total_revenue * 100)|number_format(1, ',', ' ') : '0,0' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Распределение по статусам ─── #}
+  {% if report.by_status|length > 0 %}
+  <div class="section-gap">
+    <h2>Распределение по статусам</h2>
+    <table>
+      <thead>
+        <tr><th>Статус</th><th class="right">Количество</th><th class="right">Выручка, руб.</th><th class="right">Доля, %</th></tr>
+      </thead>
+      <tbody>
+      {% for row in report.by_status %}
+        <tr>
+          <td>{{ row.status }}</td>
+          <td class="right">{{ row.orders_count }}</td>
+          <td class="right">{{ row.revenue|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ report.total_revenue > 0 ? (row.revenue / report.total_revenue * 100)|number_format(1, ',', ' ') : '0,0' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Динамика по месяцам ─── #}
+  {% if report.monthly_trend|length > 0 %}
+  <div class="section-gap">
+    <h2>Динамика выручки по месяцам</h2>
+    <table>
+      <thead>
+        <tr><th>Месяц</th><th class="right">Выполнено, руб.</th><th class="right">Общая, руб.</th><th class="right">Коэфф. выполнения, %</th></tr>
+      </thead>
+      <tbody>
+      {% for row in report.monthly_trend %}
+        <tr>
+          <td>{{ row.month }}</td>
+          <td class="right">{{ row.revenue_done|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ row.revenue_total|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ row.revenue_total > 0 ? (row.revenue_done / row.revenue_total * 100)|number_format(1, ',', ' ') : '0,0' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ─── Сильные и слабые стороны ─── #}
+  <div class="section-gap">
+    <h2>Выявленные сильные и слабые стороны</h2>
+
+    <div class="swot-heading swot-strengths">Сильные стороны:</div>
+    {% if report.total_revenue > 0 and report.total_prepayment / report.total_revenue >= 0.5 %}
+    <div class="swot-item">&#8226; Коэффициент предоплаты составляет {{ (report.total_prepayment / report.total_revenue * 100)|number_format(1, ',', ' ') }}%, что свидетельствует о стабильном денежном потоке и приемлемом уровне покрытия обязательств.</div>
+    {% endif %}
+    {% if report.by_type|length > 1 %}
+    <div class="swot-item">&#8226; Диверсификация заказов по {{ report.by_type|length }} типам мероприятий снижает зависимость от единственного источника выручки.</div>
+    {% endif %}
+    {% if report.total_count > 0 %}
+    <div class="swot-item">&#8226; Наличие {{ report.total_count }} заказов за период подтверждает устойчивый спрос на услуги предприятия.</div>
+    {% endif %}
+    {% if report.monthly_trend|length > 0 %}
+      {% set doneSum = 0 %}{% set totalSum = 0 %}
+      {% for row in report.monthly_trend %}{% set doneSum = doneSum + row.revenue_done %}{% set totalSum = totalSum + row.revenue_total %}{% endfor %}
+      {% if totalSum > 0 and doneSum / totalSum >= 0.8 %}
+    <div class="swot-item">&#8226; Средний коэффициент выполнения заказов {{ (doneSum / totalSum * 100)|number_format(1, ',', ' ') }}% указывает на высокую операционную эффективность.</div>
+      {% endif %}
+    {% endif %}
+
+    <div class="swot-heading swot-weaknesses">Слабые стороны:</div>
+    {% if report.total_revenue > 0 and (report.total_revenue - report.total_prepayment) > 0 %}
+    <div class="swot-item">&#8226; Дебиторская задолженность составляет {{ (report.total_revenue - report.total_prepayment)|number_format(2, ',', ' ') }} руб. ({{ ((report.total_revenue - report.total_prepayment) / report.total_revenue * 100)|number_format(1, ',', ' ') }}% от выручки), что требует усиления контроля поступлений.</div>
+    {% endif %}
+    {% if report.by_type|length == 1 %}
+    <div class="swot-item">&#8226; Концентрация выручки в единственном типе мероприятий повышает риск потери дохода при изменении рыночных условий.</div>
+    {% elseif report.by_type|length > 0 %}
+      {% set maxTypeRevenue = 0 %}{% set maxTypeName = '' %}
+      {% for row in report.by_type %}{% if row.revenue > maxTypeRevenue %}{% set maxTypeRevenue = row.revenue %}{% set maxTypeName = row.event_type %}{% endif %}{% endfor %}
+      {% if report.total_revenue > 0 and maxTypeRevenue / report.total_revenue > 0.7 %}
+    <div class="swot-item">&#8226; Тип мероприятий «{{ maxTypeName }}» формирует {{ (maxTypeRevenue / report.total_revenue * 100)|number_format(1, ',', ' ') }}% выручки, что свидетельствует о высокой концентрации и сопутствующих рисках.</div>
+      {% endif %}
+    {% endif %}
+    {% if report.monthly_trend|length > 1 %}
+      {% set prevRev = null %}{% set hasDecline = false %}
+      {% for row in report.monthly_trend %}
+        {% if prevRev is not null and row.revenue_total < prevRev %}{% set hasDecline = true %}{% endif %}
+        {% set prevRev = row.revenue_total %}
+      {% endfor %}
+      {% if hasDecline %}
+    <div class="swot-item">&#8226; Отмечаются периоды снижения выручки в помесячной динамике, что требует анализа причин и выработки корректирующих мероприятий.</div>
+      {% endif %}
+    {% endif %}
+    {% if report.total_revenue > 0 and report.total_prepayment / report.total_revenue < 0.3 %}
+    <div class="swot-item">&#8226; Низкий коэффициент предоплаты ({{ (report.total_prepayment / report.total_revenue * 100)|number_format(1, ',', ' ') }}%) увеличивает риск кассовых разрывов.</div>
+    {% endif %}
+  </div>
+
+  {# ─── Заключение ─── #}
+  <div class="section-gap">
+    <h2>Заключение и рекомендации</h2>
+    <p class="conclusion">
+      По результатам проведенного анализа заказной деятельности за рассматриваемый период общая выручка составила {{ report.total_revenue|number_format(2, ',', ' ') }} руб. при количестве заказов {{ report.total_count }}. Рекомендуется усилить контроль за дебиторской задолженностью, составляющей {{ (report.total_revenue - report.total_prepayment)|number_format(2, ',', ' ') }} руб., а также рассмотреть возможность повышения доли предоплаты для минимизации финансовых рисков. При наличии выраженной концентрации выручки в отдельных сегментах целесообразно расширить маркетинговую активность в направлении диверсификации портфеля заказов. Анализ помесячной динамики позволяет выявить сезонные колебания и заблаговременно планировать кассовые и операционные резервы.
+    </p>
+  </div>
+
+  {# ─── Приложение: Детализация заказов ─── #}
+  {% if report.orders|length > 0 %}
+  <div class="section-gap">
+    <h2>Приложение. Детализация заказов</h2>
+    <table>
+      <thead>
+        <tr><th>Дата</th><th>Клиент</th><th>Менеджер</th><th>Тип</th><th>Статус</th><th class="right">Стоимость, руб.</th><th class="right">Предоплата, руб.</th></tr>
+      </thead>
+      <tbody>
+      {% for order in report.orders %}
+        <tr>
+          <td>{{ order.event_date }}</td>
+          <td>{{ order.client_full_name }}</td>
+          <td>{{ order.manager_full_name }}</td>
+          <td>{{ order.event_type }}</td>
+          <td>{{ order.status }}</td>
+          <td class="right">{{ order.total_cost|number_format(2, ',', ' ') }}</td>
+          <td class="right">{{ order.prepayment_amount|number_format(2, ',', ' ') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</body>
+</html>
